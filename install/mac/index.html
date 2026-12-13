@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-releases="https://github.com/vlinkevych/TonttuRemote/releases">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F3F3EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1B1E" media="(prefers-color-scheme: dark)">
+<title>How to install Tonttu on a Mac | Tonttu</title>
+<meta name="description" content="Download, drag to Applications, allow Accessibility, scan the QR code. What macOS asks and what to answer.">
+<link rel="canonical" href="https://tontturemote.app/install/mac">
+<meta property="og:title" content="How to install Tonttu on a Mac | Tonttu">
+<meta property="og:description" content="Download, drag to Applications, allow Accessibility, scan the QR code. What macOS asks and what to answer.">
+<meta property="og:url" content="https://tontturemote.app/install/mac">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tontturemote.app/assets/img/win-window-light.webp">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="/desktop/fonts.css">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand-group"><a class="brand" href="/"><span class="logo"><i></i></span><b>Tonttu</b></a>
+    <a class="beta" href="https://github.com/vlinkevych/TonttuRemote/releases" title="Tonttu is in beta. See the release notes.">BETA</a></div>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/#features">Features</a>
+      <a href="/#files">File transfer</a>
+      <a href="/#how">How it works</a>
+      <a href="/mac">For Mac</a>
+      <a href="/#faq">FAQ</a>
+      <a class="btn primary small" href="/download" data-umami-event="download-page" data-umami-event-place="header">Download free</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="guide wrap">
+  <nav class="toc" aria-label="Steps">
+    <span class="eyebrow">Steps</span>
+    <a href="#m1"><span class="num">01</span>Install the app</a>
+    <a href="#m2"><span class="num">02</span>Let it control the Mac</a>
+    <a href="#m3"><span class="num">03</span>Allow the network</a>
+    <a href="#m4"><span class="num">04</span>Connect your phone</a>
+    <a href="#m5"><span class="num">05</span>Browser warning</a>
+    <a href="#m6"><span class="num">06</span>Microphone</a>
+    <a href="#m7"><span class="num">07</span>Troubleshooting</a>
+  </nav>
+  <div class="guide-main">
+    <div class="dl-banner" role="status">
+      <div><b>Your download has started.</b><small>Tonttu <span data-dl-version data-dl="mac"></span> · free · macOS 14 or later, Apple silicon and Intel</small></div>
+      <a href="https://github.com/vlinkevych/TonttuRemote/releases" data-dl-link data-dl="mac" data-umami-event="download" data-umami-event-place="mac-retry">Download didn’t start? Try again</a>
+    </div>
+    <p class="also-line">Installing on Windows? <a href="/install">The Windows guide</a></p>
+    <h1>How to install Tonttu on a Mac</h1>
+    <p class="lead">About two minutes from download to controlling your Mac from your phone. macOS asks a few one-time questions along the way. This guide shows what to answer.</p>
+    <div class="beta-note"><span class="beta">BETA</span><div><b>Tonttu is in beta.</b><span>Everyday features work, but you may run into bugs or rough edges. Updates install automatically when no phone is connected. If something breaks, <a href="/contact">tell me</a>.</span></div></div>
+
+    <section class="gstep" id="m1">
+      <h2><span class="num">01</span>Install the app</h2>
+      <ol class="nsteps">
+        <li>Open <span class="key">Tonttu-&lt;version&gt;.dmg</span> from your Downloads folder.</li>
+        <li>Drag Tonttu onto the Applications folder in the window that opens.</li>
+        <li>Open Tonttu from Applications, not from that window. Because it was downloaded from the internet, macOS asks whether to open it: <strong>click Open</strong>.</li>
+      </ol>
+      <p>Tonttu is signed and checked by Apple, so macOS asks only this once. The welcome window opens next, and by continuing you accept the <a href="/licence">licence agreement</a>.</p>
+    </section>
+
+    <section class="gstep" id="m2">
+      <h2><span class="num">02</span>Let it control the Mac</h2>
+      <p>macOS lets an app move the pointer and press keys only with your permission. Without it, your phone connects but nothing on the Mac moves.</p>
+      <ol class="nsteps">
+        <li>In the welcome window, click <span class="key">Open System Settings</span>.</li>
+        <li>Turn on Tonttu in the list. The page is called Device Control and Data Access; older versions of macOS call it Accessibility. macOS may ask for your password or Touch ID.</li>
+        <li>If Tonttu isn’t in the list, click <span class="key">+</span> under it and choose Tonttu in Applications.</li>
+      </ol>
+      <div class="figure pc">
+        <picture><source srcset="/assets/img/mac-welcome-access-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/img/mac-welcome-access-light.webp" width="1400" height="964" alt="The welcome window on a Mac: Let Tonttu control this Mac, with the three steps and Allowed" loading="lazy"></picture>
+      </div>
+      <p>The welcome then shows the QR code and asks whether to open Tonttu at login. Afterwards it waits in the menu bar; click its icon there to show the code again.</p>
+    </section>
+
+    <section class="gstep" id="m3">
+      <h2><span class="num">03</span>Allow the network</h2>
+      <p>Your phone connects to the Mac over your Wi-Fi, so macOS may ask about the network:</p>
+      <ul>
+        <li><strong>“Allow Tonttu to find devices on local networks?”</strong> (macOS 15 and later): click <strong>Allow</strong>.</li>
+        <li><strong>“Do you want the application Tonttu.app to accept incoming network connections?”</strong> (only when the macOS firewall is on): click <strong>Allow</strong>.</li>
+      </ul>
+      <p>Phones reach the Mac only on your own network, not over the internet, and only ones you allow.</p>
+    </section>
+
+    <section class="gstep" id="m4">
+      <h2><span class="num">04</span>Connect your phone</h2>
+      <ol class="nsteps">
+        <li>Connect your phone to the <strong>same Wi-Fi network as the Mac</strong>.</li>
+        <li>Open the camera and scan the QR code. Tap the link that appears.</li>
+        <li>On the Mac, click <span class="key">Allow</span> to let the phone connect. Only devices you allow can control the Mac.</li>
+      </ol>
+      <div class="figure pc">
+        <picture><source srcset="/assets/img/mac-window-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/img/mac-window-light.webp" width="1400" height="964" alt="The Connect page on a Mac: the QR code, the Mac's name and address" loading="lazy"></picture>
+      </div>
+    </section>
+
+    <section class="gstep" id="m5">
+      <h2><span class="num">05</span>The browser security warning</h2>
+      <p>The first time the remote opens, the phone’s browser may warn that the connection isn’t private. That’s because the certificate is made by your own Mac, not by a company the browser already knows. The connection is still encrypted and stays on your home network.</p>
+      <p><strong>On iPhone and iPad: tap Show Details, then visit this website, then Visit Website.</strong> To stop the warning for good, install the certificate from Tonttu’s Certificate page, once per phone or tablet.</p>
+      <p>The steps, with pictures, are the same as on Windows: <a href="/install#i4">the browser warning</a> and <a href="/install#i5">installing the certificate</a>.</p>
+    </section>
+
+    <section class="gstep" id="m6">
+      <h2><span class="num">06</span>Your phone as a microphone <span class="tag">Optional</span></h2>
+      <p>Tonttu Microphone lets call and recording apps on the Mac hear your phone or tablet. The welcome offers it as its last step, and you can install it later in <strong>Settings › Microphone</strong>.</p>
+      <ol class="nsteps">
+        <li>Click <span class="key">Install</span>. macOS asks for your Mac password, and the sound stops for a moment.</li>
+        <li>Tap the microphone button in the remote on your phone.</li>
+        <li>In your call or recording app, choose <strong>Tonttu Microphone</strong> as the microphone. Its level is the Input volume in System Settings › Sound.</li>
+      </ol>
+      <div class="figure pc">
+        <picture><source srcset="/assets/img/mac-settings-mic-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/img/mac-settings-mic-light.webp" width="1400" height="910" alt="Settings › Microphone on a Mac, with the Tonttu Microphone row and its Install button" loading="lazy"></picture>
+      </div>
+    </section>
+
+    <section class="gstep" id="m7">
+      <h2><span class="num">07</span>Troubleshooting</h2>
+      <div class="trouble">
+        <details open><summary>The phone connects, but nothing moves on the Mac</summary><ul>
+          <li>The permission is missing. Open System Settings › Privacy &amp; Security › Device Control and Data Access (Accessibility on older versions of macOS) and turn on Tonttu.</li>
+          <li>If it’s already on, select Tonttu, click −, then add it again with +. macOS sometimes keeps an old entry after an update made by hand.</li>
+          <li>While the Mac is locked or at the login window, Tonttu ignores the touchpad and keyboard on purpose.</li>
+        </ul></details>
+        <details open><summary>The page doesn’t load and nothing appears on the Mac</summary><ul>
+          <li>Check that the phone is on Wi-Fi, not mobile data, and on the same network as the Mac. Guest networks often keep devices apart.</li>
+          <li>Check System Settings › Privacy &amp; Security › Local Network and turn on Tonttu (macOS 15 and later).</li>
+          <li>If the macOS firewall is on, make sure Tonttu may accept incoming connections: System Settings › Network › Firewall › Options.</li>
+          <li>A VPN on the Mac or the phone can send traffic elsewhere. Turn it off and try again.</li>
+        </ul></details>
+        <details><summary>The browser shows a security warning</summary><ul>
+          <li>This is expected until the certificate is installed. See <a href="/install#i4">the browser warning</a> and <a href="/install#i5">installing the certificate</a>.</li>
+        </ul></details>
+        <details><summary>How do I remove Tonttu?</summary><ul>
+          <li>If you installed Tonttu Microphone, remove it first in Settings › Microphone.</li>
+          <li>Quit Tonttu from its menu bar icon, then move it from Applications to the Trash.</li>
+          <li>Tonttu’s Help says what else it leaves behind and how to remove it.</li>
+        </ul></details>
+      </div>
+      <p>Still stuck? Email <a href="mailto:feedback@tontturemote.app">feedback@tontturemote.app</a> or see <a href="/contact">Contact</a>.</p>
+    </section>
+  </div>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="brand-col">
+      <a class="brand" href="/"><span class="logo"><i></i></span><b>Tonttu</b></a>
+      <p>Free for Windows 10 (2004+) and 11, 64-bit, and macOS 14 or later.<br>Made by one person in Cyprus. © 2026</p>
+    </div>
+    <div><h4>Product</h4><ul><li><a href="/#features">Features</a></li><li><a href="/#files">File transfer</a></li><li><a href="/#how">How it works</a></li><li><a href="/">For Windows</a></li><li><a href="/mac">For Mac</a></li><li><a href="/#faq">FAQ</a></li><li><a href="https://github.com/vlinkevych/TonttuRemote/releases" data-umami-event="releases-link">Releases</a></li></ul></div>
+    <div><h4>Support</h4><ul><li><a href="/install">Installation guide</a></li><li><a href="/install/mac">Installing on a Mac</a></li><li><a href="/help" data-umami-event="help-link" data-umami-event-place="footer">Help</a></li><li><a href="/contact">Contact</a></li><li><a href="https://github.com/vlinkevych/TonttuRemote/blob/main/SECURITY.md">Security policy</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/privacy/website">Website privacy</a></li><li><a href="/licence">Licence agreement</a></li></ul></div>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="32d2120d-4cc9-4973-89ec-30688e7f0bb3" data-domains="tontturemote.app"></script>
+
+</body>
+</html>

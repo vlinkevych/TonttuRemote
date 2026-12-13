@@ -1,0 +1,4 @@
+/* Help on the website (/help): the app's own page, with the website's softer dark (site.css). The apps keep theirs. */
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1A1B1E; --layer: #1F2023; --s1: #25262A; --s2: #2B2C31; --s3: #33353B; --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.16); --sub: #9DA2AB; }
+}

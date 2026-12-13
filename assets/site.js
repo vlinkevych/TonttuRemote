@@ -1,5 +1,8 @@
-// Tonttu website. No analytics, no third-party scripts. Reads /update.json (the app's own update file, same
-// origin) for the current installer: version, direct download link. Falls back to the GitHub releases page.
+// Tonttu website. No analytics, no third-party scripts. Reads /update.json and /update-mac.json (the apps' own update
+// files, same origin) for the current Windows installer and Mac disk image: version, direct download link. Falls back
+// to the GitHub releases page. A download link says which with data-dl="windows" (the default) or "mac": always the one its
+// page or card is about. "Download free" in the header asks (/download); only which card starts chosen there may follow the
+// visitor's computer.
 (function () {
   'use strict';
   var RELEASES = document.documentElement.getAttribute('data-releases') || 'https://github.com/vlinkevych/TonttuRemote/releases';
@@ -7,11 +10,12 @@
   var ua = navigator.userAgent || '';
   var isWindows = /Windows NT/.test(ua) && !/Windows Phone/.test(ua);
   var isMobile = /Android|iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isMac = /Macintosh/.test(ua) && !isMobile;
 
-  document.documentElement.classList.add(isWindows ? 'visitor-windows' : 'visitor-other');
+  document.documentElement.classList.add(isWindows ? 'visitor-windows' : isMac ? 'visitor-mac' : 'visitor-other');
   // Umami (cookie-less page views; present only when the build has a website id). Custom events go through here.
   function track(name, data) { try { if (window.umami && window.umami.track) window.umami.track(name, data || {}); } catch (e) {} }
-  track('visitor', { kind: isWindows ? 'windows' : isMobile ? 'mobile' : 'other' });
+  track('visitor', { kind: isWindows ? 'windows' : isMac ? 'mac' : isMobile ? 'mobile' : 'other' });
 
   // ---- Header menu (phone) ----
   var header = document.querySelector('.site-header');
@@ -24,55 +28,65 @@
     document.querySelectorAll('.site-nav a').forEach(function (a) { a.addEventListener('click', function () { header.classList.remove('open'); }); });
   }
 
-  // ---- The installer: version and link from update.json ----
-  var installer = { url: RELEASES + '/latest', version: '', size: 0 };
+  // ---- The installers: version and link from update.json (Windows) and update-mac.json (Mac) ----
+  // Without a manifest: Windows falls back to the latest release (Windows's), the Mac to the releases list.
+  var installers = {
+    windows: { url: RELEASES + '/latest', fallback: true, version: '', size: 0, guide: '/install' },
+    mac: { url: RELEASES, fallback: true, version: '', size: 0, guide: '/install/mac' },
+  };
+  function osOf(el) { return el.getAttribute('data-dl') === 'mac' ? 'mac' : 'windows'; }
   function fmtMb(n) { return n ? (n / 1048576).toFixed(0) + ' MB' : ''; }
   function applyInstaller() {
-    document.querySelectorAll('[data-dl-link]').forEach(function (a) { a.setAttribute('href', installer.url); });
+    document.querySelectorAll('[data-dl-link]').forEach(function (a) { a.setAttribute('href', installers[osOf(a)].url); });
     document.querySelectorAll('[data-dl-version]').forEach(function (el) {
-      if (installer.version) el.textContent = installer.version + (installer.size ? ' · ' + fmtMb(installer.size) : '');
+      var i = installers[osOf(el)];
+      if (i.version) el.textContent = i.version + (i.size ? ' · ' + fmtMb(i.size) : '');
     });
   }
   applyInstaller();
-  if (window.fetch) {
-    fetch('/update.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+  function loadManifest(file, os) {
+    fetch(file, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
       if (!m || !m.channels) return;
       var rel = m.channels.stable || m.channels.beta;
       if (rel && rel.url && /^https:\/\/(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//.test(rel.url)) {
-        installer = { url: rel.url, version: rel.version || '', size: rel.size || 0 };
+        installers[os] = { url: rel.url, fallback: false, version: rel.version || '', size: rel.size || 0, guide: installers[os].guide };
         applyInstaller();
       }
     }).catch(function () {});
   }
+  if (window.fetch) { loadManifest('/update.json', 'windows'); loadManifest('/update-mac.json', 'mac'); }
 
   // ---- Download buttons: start the download, then open the install guide ----
   function startDownload(ev) {
     var a = ev.currentTarget;
-    if (!isWindows && a.hasAttribute('data-dl-main')) return; // on phones the main button shares the link instead
-    if (/\/releases\/latest$/.test(installer.url)) return; // no manifest: the releases page opens normally
+    if (!isWindows && !isMac && a.hasAttribute('data-dl-main')) return; // on phones the main button shares the link instead
+    var os = osOf(a), inst = installers[os];
+    if (inst.fallback) return; // no manifest: the releases page opens normally
     ev.preventDefault();
-    track('download-start', { version: installer.version || 'latest', place: a.getAttribute('data-umami-event-place') || '' });
+    track('download-start', { os: os, version: inst.version || 'latest', place: a.getAttribute('data-umami-event-place') || '' });
     var link = document.createElement('a');
-    link.href = installer.url; link.rel = 'noopener'; link.style.display = 'none';
+    link.href = inst.url; link.rel = 'noopener'; link.style.display = 'none';
     document.body.appendChild(link); link.click(); link.remove();
-    if (!/\/install\/?$/.test(location.pathname)) setTimeout(function () { location.href = '/install?started=1'; }, 400);
+    // Then the install guide for that system (its banner says the download started).
+    if (location.pathname.replace(/\/$/, '') !== inst.guide) setTimeout(function () { location.href = inst.guide + '?started=1'; }, 400);
     else showBanner();
   }
   document.querySelectorAll('[data-dl-link]').forEach(function (a) { a.addEventListener('click', startDownload); });
 
-  // Phone or tablet visitor: the main button sends the site link to the PC.
+  // Phone or tablet visitor: a main button sends the link of that system's page to the computer.
   document.querySelectorAll('[data-dl-main]').forEach(function (a) {
-    if (isWindows) return;
-    a.textContent = 'Send link to your PC';
+    if (isWindows || isMac) return;
+    var os = osOf(a), PAGE = SITE + (os === 'mac' ? '/mac' : '/');
+    a.textContent = os === 'mac' ? 'Send link to your Mac' : 'Send link to your PC';
     a.classList.remove('primary'); a.classList.add('primary');
     a.addEventListener('click', function (ev) {
       ev.preventDefault();
       track('send-link');
-      var data = { title: 'Tonttu', text: 'Tonttu: control your PC from your phone. Install it on the Windows PC:', url: SITE + '/' };
+      var data = { title: 'Tonttu', text: 'Tonttu: control your computer from your phone. Install it on the computer:', url: PAGE };
       if (navigator.share) { navigator.share(data).catch(function () {}); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(SITE + '/').then(function () { flash(a, 'Link copied'); }, function () { prompt('Copy this link and open it on the PC:', SITE + '/'); });
-      } else prompt('Copy this link and open it on the PC:', SITE + '/');
+        navigator.clipboard.writeText(PAGE).then(function () { flash(a, 'Link copied'); }, function () { prompt('Copy this link and open it on the computer:', PAGE); });
+      } else prompt('Copy this link and open it on the computer:', PAGE);
     });
   });
   function flash(el, text) { var old = el.textContent; el.textContent = text; setTimeout(function () { el.textContent = old; }, 1800); }
@@ -86,6 +100,16 @@
     var seen = {};
     var so = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting && !seen[e.target.id]) { seen[e.target.id] = true; track('section-seen', { id: e.target.id }); } }); }, { threshold: 0.4 });
     document.querySelectorAll('section[id], .feature[id], .gstep[id]').forEach(function (s) { so.observe(s); });
+  }
+
+  // ---- /download: the computer the visitor was just reading about, or else the one they look from, is chosen already ----
+  var path = location.pathname.replace(/\/$/, '');
+  var about = /^\/(mac|install\/mac|light)$/.test(path) ? 'mac' : /^(|\/install)$/.test(path) ? 'windows' : '';
+  if (about) document.querySelectorAll('a[href="/download"]').forEach(function (a) { a.setAttribute('href', '/download?os=' + about); });
+  if (path === '/download') {
+    var asked = (/[?&]os=(mac|windows)\b/.exec(location.search) || [])[1] || (isMac ? 'mac' : 'windows');
+    var pick = document.getElementById(asked === 'mac' ? 'os-mac' : 'os-win');
+    if (pick) pick.checked = true;
   }
 
   // ---- Install guide ----

@@ -43,6 +43,8 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 .mono { font-family: var(--mono); font-weight: 500; }
 #app { height: 100%; display: flex; flex-direction: column; }
 body.auto #app { height: auto; }
+/* Tonttu for Mac: the window's traffic lights sit in this strip, over the page's own background. */
+body.mac #app { padding-top: 28px; }
 .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--s3) transparent; }
 
 /* ---- type ---- */
@@ -82,7 +84,7 @@ body.auto #app { height: auto; }
 .toggle[aria-checked="true"]::after { left: 19px; background: var(--ink); box-shadow: none; }
 .toggle:disabled { opacity: 0.45; }
 .seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--s2); }
-.seg button { flex: 1; height: 30px; border-radius: 9px; border: 0; background: transparent; color: var(--sub2); font: 500 12.5px var(--sans); }
+.seg button { flex: 1; height: 30px; padding: 0 10px; white-space: nowrap; border-radius: 9px; border: 0; background: transparent; color: var(--sub2); font: 500 12.5px var(--sans); }
 .seg button[aria-checked="true"] { background: var(--seg-on); color: var(--txt); font-weight: 600; box-shadow: var(--seg-sh); }
 .seg.sm { border-radius: 11px; }
 .seg.sm button { height: 28px; border-radius: 8px; }
@@ -130,6 +132,9 @@ button.row { width: 100%; border: 0; background: transparent; text-align: left; 
 .app-icon { position: relative; background: var(--lime); flex: none; display: inline-block; }
 .app-icon::before { content: ""; position: absolute; left: 20%; top: 22%; right: 20%; bottom: 22%; border-radius: 14%; background: var(--ink); }
 .app-icon::after { content: ""; position: absolute; right: 28%; bottom: 31%; width: 14%; height: 14%; border-radius: 50%; background: var(--lime); }
+/* Tonttu Light: the same icon drawn in lines (tools/make-mac-icon.swift --light). */
+.app-icon.light { background: var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 248 248'%3E%3Cg fill='none' stroke='%230e1206' stroke-width='9'%3E%3Crect x='34' y='52' width='188' height='152' rx='29'/%3E%3Cpath d='M34 166h188M128 166v38'/%3E%3C/g%3E%3Ccircle cx='152.6' cy='110' r='20' fill='%230e1206'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.app-icon.light::before, .app-icon.light::after { content: none; }
 .qr-tile .logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 24%; box-shadow: 0 0 0 4px #fff; }
 .pc-line { display: flex; align-items: center; gap: 8px; font: 600 15px var(--sans); margin-top: 6px; }
 .pc-line svg.i { color: var(--sub); }
@@ -144,8 +149,9 @@ button.row { width: 100%; border: 0; background: transparent; text-align: left; 
 .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 16px 40px; }
 .empty-ic { width: 64px; height: 64px; border-radius: 50%; background: var(--s2); color: var(--sub); display: flex; align-items: center; justify-content: center; }
 .empty-ic svg.i { width: 30px; height: 30px; }
+.empty-ic.amber { background: var(--amber-bg); color: var(--amber); }
 .empty-ic.red { background: var(--red-bg); color: var(--red-txt); }
-.empty-title { font: 600 17px var(--sans); }
+.empty-title { font: 600 17px var(--sans); text-wrap: balance; }
 .empty-text { max-width: 340px; color: var(--sub); line-height: 1.55; text-wrap: pretty; }
 .empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
 
@@ -172,7 +178,7 @@ button.row { width: 100%; border: 0; background: transparent; text-align: left; 
 .page-head { display: flex; align-items: flex-start; gap: 16px; }
 .page-head .row-text { gap: 4px; }
 .col-max { max-width: 640px; width: 100%; display: flex; flex-direction: column; gap: 22px; }
-.grid2 { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
+.grid2 { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
 .grid-dev { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* below 800 px: icon rail (labels as tooltips), a green dot instead of the device count */
@@ -182,7 +188,7 @@ button.row { width: 100%; border: 0; background: transparent; text-align: left; 
   .nav-item .lbl, .nav-item .meta, .nav-item .badge { display: none; }
   .rail-dot { display: block; }
   .page { padding: 22px 22px 24px; }
-  .grid2 { grid-template-columns: 250px minmax(0, 1fr); }
+  .grid2 { grid-template-columns: 256px minmax(0, 1fr); } /* 196 code + 24 white margin + 36 card padding */
   .grid-dev { grid-template-columns: 220px minmax(0, 1fr); }
 }
 
@@ -256,6 +262,8 @@ button.row { width: 100%; border: 0; background: transparent; text-align: left; 
 /* welcome (inside the app window, no sidebar) */
 .welcome-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 36px 40px 28px; }
 .welcome { width: 100%; max-width: 520px; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+/* The Mac window's rounded bottom corners make the Windows spacing look tight. */
+body.mac .welcome-wrap { padding-bottom: 48px; }
 .w-dots { display: flex; align-items: center; gap: 6px; }
 .w-dots span.d { width: 8px; height: 8px; border-radius: 4px; background: var(--s3); transition: width .2s; }
 .w-dots span.d.on { background: var(--lime); }

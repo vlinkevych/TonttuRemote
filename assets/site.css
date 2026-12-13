@@ -10,9 +10,9 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0A0B0D; --surface: #131418; --ink: #F0F0EB; --muted: #B6B8B0; --line: #26282D; --soft: #17181C;
+    --bg: #1A1B1E; --surface: #25262A; --ink: #F0F0EB; --muted: #B6B8B0; --line: #393B41; --soft: #2B2C31;
     --accent: #C8F135; --lime: #C8F135; --onlime: #0A0B0D; --limeEdge: #C8F135; --tint: rgba(200,241,53,.06); --tintEdge: rgba(200,241,53,.2);
-    --shot: 0 0 0 1px #26282D, 0 16px 40px -16px rgba(0,0,0,.6);
+    --shot: 0 0 0 1px #393B41, 0 16px 40px -16px rgba(0,0,0,.6);
     --danger: #FF6B61;
   }
 }
@@ -87,9 +87,78 @@ button { font: inherit; color: inherit; }
 .hero-text .lead { font-size: 17px; }
 .hero-text .strong { font-weight: 600; }
 .hero-text .strong + .muted { margin-top: -12px; }
+/* /download: a Windows and a Mac desktop, each with its download below, then the installation guide. The desktops are
+   drawn here (wallpaper, bars, icons are ours; no system's logo or artwork), only the app's window is a picture. Sizes
+   are in cqw, hundredths of the desktop's width, so they scale as one. */
+.download { padding-top: 56px; padding-bottom: 88px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.download h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.03em; }
+.download .lead { color: var(--muted); }
+.os-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 100%; margin-top: 28px; }
+.os-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 14px 14px 20px; border: 2px solid var(--line); border-radius: 26px; background: var(--surface); cursor: pointer; transition: border-color .15s, background-color .15s; }
+.os-card:hover { border-color: var(--muted); }
+.os-card:has(input:checked) { border-color: var(--limeEdge); background: var(--tint); }
+.os-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+.os-name { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-top: 14px; }
+.tick { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; flex: 0 0 auto; }
+.os-card:has(input:checked) .tick { background: #C8F135; border-color: #C8F135; }
+.os-card:has(input:checked) .tick::after { content: ""; width: 10px; height: 5px; border: solid #121310; border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
+/* The one button follows the choice; works without the script too. */
+.os-action { display: none; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; }
+.download:has(#os-win:checked) .for-win, .download:has(#os-mac:checked) .for-mac { display: flex; }
+.os-action .cta-row { justify-content: center; }
+.os-action .small { font-size: 14px; color: var(--muted); }
+.os-action .small span:not(:empty)::after { content: " · "; }
+.only-phone { display: none; }
+.visitor-other .only-phone { display: inline-flex; }
+.desk { display: block; width: 100%; background: #0B0C0E; border-radius: 18px; padding: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 24px 48px -20px rgba(0,0,0,.45); }
+.d-screen { display: block; container-type: inline-size; position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; color: #fff; font-size: 12px; line-height: 1; }
+.win .d-screen { background: radial-gradient(60% 75% at 72% 78%, #E9FF8A 0, rgba(200,241,53,.75) 22%, rgba(91,163,52,.5) 48%, transparent 72%), radial-gradient(70% 90% at 22% 92%, #1FA38C 0, rgba(23,120,120,.6) 42%, transparent 74%), linear-gradient(165deg, #12324A 0, #0E5561 55%, #0B3A40 100%); }
+.mac .d-screen { background: radial-gradient(90% 60% at 78% 8%, #FFE2A8 0, rgba(255,170,120,.75) 30%, transparent 66%), radial-gradient(120% 70% at 10% 108%, #1D2B6B 0, rgba(57,49,140,.9) 38%, transparent 72%), radial-gradient(110% 60% at 92% 104%, #C8F135 0, rgba(96,170,120,.7) 30%, transparent 62%), linear-gradient(170deg, #F08C7A 0, #A7569B 50%, #3F3C93 100%); }
+.d-window { display: block; position: absolute; left: 50%; transform: translateX(-50%); border-radius: 1.5cqw; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 3cqw 7cqw -1.5cqw rgba(0,0,0,.6); }
+.win .d-window { width: 69cqw; top: 3.4cqw; border-radius: 1.2cqw; }
+.mac .d-window { width: 69cqw; top: 4.9cqw; }
+.d-window img { width: 100%; }
+.d-bar { display: flex; justify-content: space-between; align-items: center; height: 3.3cqw; padding: 0 0 0 1.3cqw; background: #EEEEEA; color: #15161A; }
+.d-title { display: flex; align-items: center; gap: .9cqw; font-size: 1.45cqw; }
+.d-logo { display: block; width: 1.8cqw; height: 1.8cqw; border-radius: 28%; background: radial-gradient(circle at 66% 66%, #C8F135 0 8%, transparent 9%), linear-gradient(#121310, #121310) center / 52% 52% no-repeat, #C8F135; }
+.d-ctl { display: flex; height: 100%; }
+.d-ctl i { width: 4.4cqw; position: relative; }
+.d-ctl i::before, .d-ctl i:last-child::after { content: ""; position: absolute; left: 50%; top: 50%; width: 1.1cqw; height: 1.1cqw; transform: translate(-50%, -50%); }
+.d-ctl i:nth-child(1)::before { height: 1px; background: currentColor; }
+.d-ctl i:nth-child(2)::before { border: 1px solid currentColor; border-radius: 1px; }
+.d-ctl i:nth-child(3)::before { width: 1.4cqw; height: 1px; background: currentColor; transform: translate(-50%, -50%) rotate(45deg); }
+.d-ctl i:nth-child(3)::after { width: 1.4cqw; height: 1px; background: currentColor; transform: translate(-50%, -50%) rotate(-45deg); }
+.d-lights { position: absolute; z-index: 1; left: 1.25cqw; top: 1.05cqw; display: flex; gap: .65cqw; }
+.d-lights i { width: 1.05cqw; height: 1.05cqw; border-radius: 50%; background: #FF5F57; }
+.d-lights i:nth-child(2) { background: #FEBC2E; } .d-lights i:nth-child(3) { background: #28C840; }
+.d-taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 5cqw; display: flex; align-items: center; justify-content: center; background: rgba(236,240,238,.82); color: #15161A; }
+.d-taskbar span { display: flex; gap: 1.7cqw; align-items: center; }
+.d-taskbar em { position: absolute; right: 1.8cqw; font-style: normal; font-size: 1.5cqw; }
+.d-taskbar i, .d-dock i { display: block; position: relative; width: 2.7cqw; height: 2.7cqw; border-radius: 22%; }
+.d-dock { position: absolute; left: 50%; bottom: 1.1cqw; transform: translateX(-50%); display: flex; gap: 1.1cqw; padding: .9cqw 1.1cqw; border-radius: 2.1cqw; background: rgba(255,255,255,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.d-dock i { width: 4cqw; height: 4cqw; border-radius: 24%; }
+.desk .a1 { background: linear-gradient(#62B5FF, #1E7BE8); } .desk .a2 { background: linear-gradient(#FFD76B, #F2A01E); } .desk .a3 { background: linear-gradient(#FF8F7A, #E8484B); }
+.desk .a4 { background: linear-gradient(#B79BFF, #7650E0); } .desk .a5 { background: linear-gradient(#6FE0C4, #1FA38C); }
+.d-taskbar .on::after, .d-dock .on::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); bottom: -.8cqw; width: 1.3cqw; height: .32cqw; border-radius: 1cqw; background: #4B5A12; }
+.d-dock .on::after { width: .5cqw; height: .5cqw; bottom: -.72cqw; background: #fff; }
+.d-menubar { position: absolute; inset: 0 0 auto; height: 2.9cqw; display: flex; align-items: center; gap: 1.6cqw; padding: 0 1.6cqw; font-size: 1.45cqw; background: rgba(20,14,40,.22); }
+.d-menubar em { flex: 1; } .d-menubar .d-logo { width: 1.6cqw; height: 1.6cqw; }
+@media (prefers-color-scheme: dark) { .d-bar { background: #15171A; color: #EDEEF0; } .d-taskbar { background: rgba(20,24,28,.84); color: #EDEEF0; } .d-taskbar .on::after { background: #C8F135; } }
+@media (max-width: 800px) { .download { padding-top: 32px; padding-bottom: 56px; } .os-cards { grid-template-columns: 1fr; gap: 16px; max-width: 480px; } .os-card { padding: 8px 8px 14px; border-radius: 20px; } .os-name { font-size: 20px; margin-top: 8px; } .desk { border-radius: 14px; padding: 6px; } }
+/* Which computer: on the Windows and the Mac page, for every visitor. The device they look from says nothing about it. */
+.os-switch { display: inline-flex; align-items: center; align-self: flex-start; gap: 4px; background: var(--soft); border-radius: 12px; padding: 4px; font-size: 14px; }
+.os-switch span { padding: 0 8px 0 12px; color: var(--muted); }
+.os-switch a { padding: 8px 16px; border-radius: 9px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.os-switch a:hover { color: var(--ink); }
+.os-switch a.on { background: var(--surface); color: var(--ink); box-shadow: var(--shot); }
+@media (max-width: 480px) { .os-switch { align-self: stretch; } .os-switch span { display: none; } .os-switch a { flex: 1; text-align: center; padding: 10px 8px; } }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; align-items: center; }
 .cta-note { display: none; font-size: 14px; color: var(--muted); }
 .visitor-other .cta-note { display: block; }
+/* Under the buttons: the other system's page. Phones get it in .cta-note. */
+.also-line { font-size: 14px; color: var(--muted); }
+.guide-main > .also-line { margin-bottom: 12px; }
+.visitor-other .hero-text .also-line { display: none; }
 .hero-visual { position: relative; padding-bottom: 32px; min-width: 0; }
 .hero-visual .pc { border-radius: 16px; overflow: hidden; box-shadow: var(--shot); margin-left: 72px; display: block; }
 .hero-visual .phone { position: absolute; left: 0; bottom: 0; width: 30%; max-width: 190px; min-width: 140px; border-radius: 24px; box-shadow: 0 20px 40px -16px rgba(0,0,0,.45); background: #000; padding: 4px; }
@@ -98,6 +167,8 @@ button { font: inherit; color: inherit; }
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #4CAF50; }
 .hero-visual .pill { position: absolute; right: 24px; bottom: 56px; }
 @media (max-width: 1000px) { .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; padding-bottom: 56px; } .hero-visual .pc { margin-left: 0; } .hero-visual .pill { bottom: 40px; right: 8px; } }
+/* The phone is taller than the computer's picture there: room for it, so it doesn't cover the text above. */
+@media (max-width: 600px) { .hero { gap: 12px; } .hero-visual { padding-top: 60px; } }
 
 /* Two cards */
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-bottom: 72px; }
@@ -243,6 +314,7 @@ button { font: inherit; color: inherit; }
 
 /* CTA */
 .cta { background: #121310; color: #F0F0EB; border-radius: 24px; padding: 48px; display: flex; justify-content: space-between; align-items: center; gap: 40px; margin-top: 72px; }
+@media (prefers-color-scheme: dark) { .cta { background: var(--surface); border: 1px solid var(--line); } }
 .cta h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.03em; margin-bottom: 10px; }
 .cta p { color: #B6B8B0; max-width: 640px; }
 .cta .side { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 auto; }
@@ -393,3 +465,12 @@ button { font: inherit; color: inherit; }
 .doc code { font-family: var(--mono); font-size: 14px; }
 .doc blockquote { margin: 0 0 12px; padding-left: 16px; border-left: 2px solid var(--line); color: var(--muted); }
 .doc hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+
+/* ---- Comparison table (/light) ---- */
+.compare { margin-top: 32px; }
+.compare table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.compare th, .compare td { padding: 14px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.compare thead th, .compare thead td { border-top: 0; font-weight: 600; }
+.compare tbody th { font-weight: 500; padding-left: 0; width: 50%; }
+.compare .no { color: var(--muted); }
+@media (max-width: 480px) { .compare table { font-size: 15px; } .compare th, .compare td { padding: 12px 6px; } .compare tbody th { width: 44%; } }

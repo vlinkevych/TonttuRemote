@@ -13,8 +13,24 @@
   const APP = document.body.dataset.app || 'Tonttu';
   document.body.classList.toggle('web', web);
   document.body.classList.add('s-' + screen);
+  // Tonttu for Mac hosts this page too (apple/TonttuMac): Mac wording, and only the features it has.
+  // On a phone the Mac's server says so in the page; from Windows the marks below stay as they are and mean nothing.
+  const D = document.body.dataset;
+  const MAC = web ? D.platform === 'mac' : window.tonttuPlatform === 'mac';
+  document.body.classList.toggle('mac', MAC && !web);
 
-  let S = { pcName: document.body.dataset.pc || '', feedbackEmail: document.body.dataset.feedback || '' }; // state from the host
+  // The iPhone and iPad app's App Store address: empty until it is in the store. With it, the pages below also offer
+  // the app (backlog 86, 102). One line for both computers. IOS_QR is the same address as a QR image, which
+  // `swift tools/ios-app-qr.swift <address>` prints; wwwroot/app.js has the address too. A test compares all three.
+  const IOS_APP = '';
+  const IOS_QR = '';
+  const IOS_NAME = APP.replace(/ Light$/, ''); // the same app, from Tonttu Light too
+  // What changed in the licence agreement, in a few plain lines, when people have to accept it again (backlog 96):
+  // LicenceRecord.mustAcceptFrom on the Mac and Brand.LicenceMustAcceptFrom on Windows say from which version.
+  const LICENCE_CHANGES = [];
+
+  let S = { pcName: D.pc || '' }; // state from the host
+  if (web && MAC) Object.assign(S, { features: (D.features || '').split(' '), accessName: D.access, light: / Light$/.test(APP) });
   const L = { page: web ? 'help' : null, q: '', art: null, devSel: undefined, ftype: 'problem', diag: false, msg: '', email: '', rating: 0, allowPublish: false, pubName: '', step: 1 };
 
   // ---- host bridge ----
@@ -35,11 +51,18 @@
         delete waiting[m.rid];
         if (r) r(m);
       } else if (m.type === 'state') {
+        // The app asks for the pairing code: the download code makes room for it.
+        if (m.data.appAsks && m.data.appAsks !== S.appAsks) L.getApp = false;
         S = Object.assign({}, S, m.data);
         render();
       } else if (m.type === 'nav') {
         if (m.tab) L.certTab = m.tab; // screenshots: open the Certificate page on a given device tab
         go(m.page);
+        // A section of the page (the phone's "Open on Mac" for the microphone): scrolled to its label.
+        if (m.section) requestAnimationFrame(() => {
+          const label = [...document.querySelectorAll('.sec-label')].find((e) => e.textContent === m.section);
+          if (label) label.scrollIntoView({ block: 'start' });
+        });
       }
     });
   }
@@ -54,6 +77,7 @@
     chevR: '<path d="M9 6l6 6-6 6"/>', chevD: '<path d="M6 9l6 6 6-6"/>', chevU: '<path d="M6 15l6-6 6 6"/>', chevL: '<path d="M15 6l-6 6 6 6"/>',
     arrowL: '<path d="M19 12H5M11 6l-6 6 6 6"/>', arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+    camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
     wifi: '<path d="M2 9.5a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/>',
@@ -94,18 +118,19 @@
     send: '<path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/>',
     android: '<path d="M7 10h10v7a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM7 10a5 5 0 0 1 10 0M9 6.5L8 5M15 6.5l1-1.5M4.5 11v4M19.5 11v4"/>',
   };
+  const has = (f) => !MAC || (S.features || []).includes(f);
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
   const kindIcon = (k) => (k === 'tablet' ? 'tablet' : k === 'computer' ? 'computer' : 'phone');
   const toggle = (on, act, label, arg, disabled) =>
     `<button class="toggle" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="${act}"${arg != null ? ` data-arg="${esc(arg)}"` : ''}${disabled ? ' disabled' : ''}></button>`;
   const seg = (opts, cur, act, label, cls) => `<div class="seg ${cls || ''}" role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, t]) => `<button role="radio" aria-checked="${v === cur}" data-act="${act}" data-arg="${v}">${t}</button>`).join('')}</div>`;
-  const appIcon = (px) => `<span class="app-icon" style="width:${px}px;height:${px}px;border-radius:${Math.round(px * 0.27)}px"></span>`;
+  const appIcon = (px) => `<span class="app-icon${S.light ? ' light' : ''}" style="width:${px}px;height:${px}px;border-radius:${Math.round(px * 0.27)}px"></span>`;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const steps = (list) => `<div class="steps">${list.map((t, i) => `<div class="step"><span class="step-n">${i + 1}</span><span class="step-t">${esc(t)}</span></div>`).join('')}</div>`;
-  const qrTile = (src, px, dim, logo) => `<div class="qr-tile${dim ? ' dim' : ''}">${src ? `<img src="${src}" alt="QR code" style="width:${px}px;height:${px}px">` : `<div style="width:${px}px;height:${px}px"></div>`}${logo ? `<span class="logo app-icon" style="width:${Math.round(px * 0.205)}px;height:${Math.round(px * 0.205)}px"></span>` : ''}</div>`;
+  const qrTile = (src, px, dim, logo) => `<div class="qr-tile${dim ? ' dim' : ''}">${src ? `<img src="${src}" alt="QR code" style="width:${px}px;height:${px}px">` : `<div style="width:${px}px;height:${px}px"></div>`}${logo ? `<span class="logo app-icon${S.light ? ' light' : ''}" style="width:${Math.round(px * 0.205)}px;height:${Math.round(px * 0.205)}px"></span>` : ''}</div>`;
   function statusPill() {
     const st = S.status || 'ok';
-    const p = st === 'error' ? ['tone-red', 'Not running'] : st === 'offline' ? ['tone-sub', 'Offline'] : st === 'public' ? ['tone-amber', 'Blocked']
+    const p = st === 'error' ? ['tone-red', 'Not running'] : st === 'offline' ? ['tone-sub', 'Offline'] : st === 'public' ? ['tone-amber', 'Blocked'] : noAccess() ? ['tone-amber', 'Not allowed yet']
       : S.connected > 0 ? ['tone-green', `${S.connected} connected`] : ['tone-sub', 'Waiting for a device'];
     return `<span class="pill ${p[0]}"><span class="dot"></span><span${p[0] === 'tone-sub' ? ' class="tone-sub2"' : ''}>${p[1]}</span></span>`;
   }
@@ -114,9 +139,17 @@
       <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="empty-title">${title}</span><span class="empty-text">${text}</span></div>
       ${actions ? `<div class="empty-actions">${actions}</div>` : ''}${extra || ''}</div>`;
   }
+  // The Mac app without macOS's permission: a phone could pair, but nothing would respond. So the pairing code waits for
+  // it, and every place that shows the code shows this instead. Windows sends no `accessibility`, so it is never true there.
+  const noAccess = () => S.accessibility === false;
+  // macOS ties the switch to the app's signature: after some moves and reinstalls it is on and still doesn't count.
+  const accessHelp = () => `${esc(APP)} isn't in the list? Click + under the list and choose it. Already on? Select ${esc(APP)}, remove it with −, then add it again with +. macOS may ask for an administrator's password.`;
+  const accessButtons = (size) => `<button class="btn primary${size}" data-act="access">Open System Settings${ic('ext')}</button><button class="btn secondary${size}" data-act="revealApp">Show ${esc(APP)} in Finder</button>`;
+  const needsAccess = () => empty('lock', 'amber', `${esc(APP)} needs permission to control this Mac`, `The QR code appears as soon as ${esc(APP)} is on in System Settings › Privacy & Security › ${accessName()}.`, accessButtons(' md'), `<span class="empty-text small">${accessHelp()}</span>`);
   function offlineOrError() {
     if (S.status === 'offline') return empty('wifiOff', '', 'No network connection', "Connect this computer to Wi-Fi or a network cable. The code appears as soon as it's online.", '<button class="btn secondary md" data-act="netSettings">Network settings</button>', '<button class="btn link" data-act="article" data-arg="cant">Device can\'t connect?</button>');
-    if (S.status === 'error') return empty('alert', 'red', "Devices can't reach this computer", `${esc(S.error || '')} Close programs you don't need and try again, or restart the computer.`, '<button class="btn primary md" data-act="retry">Try again</button><button class="btn secondary md" data-act="openFolder" data-arg="logs">Open log folder</button>');
+    if (S.status === 'error') return empty('alert', 'red', "Devices can't reach this computer", esc(S.error || '') + (S.keyError ? '' : " Close programs you don't need and try again, or restart the computer."), '<button class="btn primary md" data-act="retry">Try again</button><button class="btn secondary md" data-act="openFolder" data-arg="logs">Open log folder</button>');
+    if (noAccess()) return needsAccess();
     return null;
   }
   function publicBanner(compact) {
@@ -203,10 +236,12 @@
   const NAV = [['connect', 'Connect', 'qr'], ['certificate', 'Certificate', 'shieldCheck'], ['devices', 'Devices', 'devices'], ['settings', 'Settings', 'settings'], ['help', 'Help', 'help']];
   function currentPage() {
     if (S.welcomeDone === false) return 'welcome';
+    if (S.licenceAsk) return 'licence';
     return L.page && L.page !== 'welcome' ? L.page : 'connect';
   }
   function go(page) {
     if (!page) return;
+    if (page === 'cant') { A.article('cant'); return; } // from the QR window: straight to that answer
     L.page = page; L.art = null; L.fres = null; L.renaming = false; L.reset = false; L.renew = false; L.scrollTop = true;
     if (page !== 'welcome') call('page', { page });
     render();
@@ -217,22 +252,44 @@
   function appWindow() {
     const page = currentPage();
     if (page === 'welcome') return `<div class="win"><main class="main full scroll">${welcome()}</main></div>`;
+    if (page === 'licence') return `<div class="win"><main class="main full scroll">${licence()}</main></div>`;
     const navPage = page;
     const nav = (id, label, icon, extra, cls) => `<button class="nav-item ${cls || ''}" data-act="go" data-arg="${id}" title="${label}"${navPage === id ? ' aria-current="page"' : ''}>${ic(icon)}<span class="lbl">${label}</span>${extra || ''}</button>`;
     const count = (S.devices || []).filter((d) => d.status === 'connected').length;
     const items = NAV.map(([id, label, icon]) => nav(id, label, icon, id === 'devices' && count ? `<span class="badge"><span class="dot"></span>${count}</span><span class="rail-dot"></span>` : ''));
     // Feedback has its own entry while the app is in beta (the beta notice says "tell us"); it folds back into Help later.
-    const foot = nav('feedback', 'Feedback', 'chat', '', 'foot')
+    const foot = (IOS_APP ? nav('getapp', 'Get the iPhone app', 'phone', '', 'foot') : '') + nav('feedback', 'Feedback', 'chat', '', 'foot')
       + (S.supportUrl ? `<button class="nav-item foot quiet" data-act="openUrl" data-arg="${esc(S.supportUrl)}" title="Support the developer">${ic('heart')}<span class="lbl">Support the developer</span></button>` : '')
       + nav('about', 'About', 'info', `<span class="meta">${esc(S.version || '')}</span>`, 'foot');
-    const body = { connect, certificate, devices, settings, help, feedback, about }[page] || connect;
+    const body = { connect, certificate, devices, settings, help, feedback, about, getapp }[page] || connect;
     return `<div class="win"><nav class="nav">${items.join('')}<div style="flex:1"></div>${foot}</nav>
       <main class="main"><div class="page scroll">${page === 'settings' ? '' : updateBanner()}${body()}</div></main></div>${page === 'devices' && L.reset ? resetModal() : ''}`;
   }
 
+  // ---- The iPhone and iPad app ----
+  // One code for everything: the app's scanner pairs with it, the camera opens it in the browser, with its security
+  // warning. So the text under the code says which to use, once the app is in the store or this computer has seen it
+  // (S.appSeen). A code that the camera opens in the app would need a choice on every QR screen (backlog 102).
+  const withApp = () => !!(IOS_APP || S.appSeen);
+  const small = 'style="height:auto;padding:0;font-size:12px;color:var(--txt)"';
+  const hintRow = (icon, html) => `<div style="display:flex;gap:10px;align-items:flex-start;text-align:left"><span class="tone-sub" style="display:flex">${ic(icon)}</span><span class="sub small">${html}</span></div>`;
+  const scanHint = (camera, app) => `<div style="display:flex;flex-direction:column;gap:10px;align-self:stretch">
+      ${hintRow('phone', `<span class="strong">${esc(IOS_NAME)} app on iPhone or iPad:</span> ${S.appSeen ? 'scan in the app, not with the camera.' : 'open the app and scan the code there.'}${app || ''}`)}
+      ${hintRow('camera', `<span class="strong">Any other device:</span> ${camera || 'scan with the camera to open the remote in the browser.'}`)}</div>`;
+  const GET_STEPS = ['Scan this code with the camera of your iPhone or iPad.', 'Install the app from the App Store.', 'In the app, tap Add a computer and scan the pairing code.'];
+  const NOT_PAIRING = "This code downloads the app. It doesn't connect a device.";
+  const getLink = () => (IOS_APP ? ` <button class="btn link" ${small} data-act="getApp">Get the iPhone app</button>` : '');
+  A.getApp = () => { L.getApp = !L.getApp; L.renew = false; render(); };
+  function getapp() {
+    return `<div class="page-head"><div class="row-text"><span class="h-page">Get the iPhone app</span><span class="sub">${esc(IOS_NAME)} for iPhone and iPad. No browser warning and no certificate to install.</span></div></div>
+      <div class="grid2"><div class="qr-card">${qrTile(IOS_QR, 196)}<div class="pc-line">${ic('download')}App Store</div><span class="sub small" style="text-align:center">${NOT_PAIRING}</span></div>
+        <div class="col"><div class="card pad" style="display:flex;flex-direction:column;gap:14px">${steps(GET_STEPS)}
+          <button class="btn secondary" style="align-self:flex-start" data-act="go" data-arg="connect">${ic('qr')}Show the pairing code</button></div></div></div>`;
+  }
+
   // ---- Connect ----
   function connect() {
-    const head = `<div class="page-head"><div class="row-text"><span class="h-page">Connect a device</span><span class="sub">Scan the code with the camera of your phone or tablet. The remote opens in its browser, so there's nothing to install.</span></div>${statusPill()}</div>`;
+    const head = `<div class="page-head"><div class="row-text"><span class="h-page">Connect a device</span><span class="sub">${noAccess() ? 'One step first: macOS has to allow it.' : withApp() ? 'Scan the code with your phone or tablet.' : "Scan the code with the camera of your phone or tablet. The remote opens in its browser, so there's nothing to install."}</span></div>${statusPill()}</div>`;
     const off = offlineOrError();
     if (off) return head + off;
     const blocked = S.status === 'public';
@@ -243,13 +300,14 @@
           <span class="row-text" style="gap:2px"><span class="ellipsis" style="font:500 14px var(--sans)">${esc(p.name)}</span><span class="mono tone-sub" style="font-size:11px">since ${esc(p.since)}</span></span>
           <button class="btn secondary" style="height:30px;font-size:12px" data-act="disconnect" data-arg="${p.id}">Disconnect</button></div>`).join('')}</div>`
       : `<div class="card pad" style="display:flex;flex-direction:column;gap:10px"><span class="sec-label" style="padding:0">Waiting for a device</span>
-          ${steps(['Open the camera on your phone or tablet.', 'Point it at the code.', 'Tap the link that appears. The remote opens in the browser.', 'The first time, click Allow on this computer.'])}
+          ${steps(withApp() ? ['Scan the code.', 'If you used the camera, tap the link that appears.', 'The first time, click Allow on this computer.']
+        : ['Open the camera on your phone or tablet.', 'Point it at the code.', 'Tap the link that appears. The remote opens in the browser.', 'The first time, click Allow on this computer.'])}
           <div style="height:1px;background:var(--line)"></div><span class="small tone-sub" style="display:flex;align-items:center;gap:8px">${ic('wifi')}The device and the computer need to be on the same Wi-Fi.</span></div>`)
       + `<div class="card pad" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:flex-start"><span class="tile">${ic('shieldCheck')}</span>
           <div class="row-text"><span style="font:600 13px var(--sans)">The browser will show a security warning</span><span class="sub small">Until the certificate is installed on a phone or tablet, its browser warns when the remote opens. You can continue past it, or install the certificate once per device to stop it.</span></div></div>
           <button class="btn secondary" style="align-self:flex-start;margin-left:46px;padding-right:8px" data-act="go" data-arg="certificate">Install certificate${ic('chevR')}</button></div>
         <button class="btn link" style="align-self:flex-start;text-decoration:none;gap:6px;font-size:13px" data-act="article" data-arg="cant">${ic('help')}<span style="text-decoration:underline;text-underline-offset:3px">Device can't connect?</span></button>`;
-    return head + publicBanner(false) + `<div class="grid2"><div class="qr-card">${qrTile(S.qr, px, blocked, true)}
+    return head + publicBanner(false) + `<div class="grid2"><div class="qr-card">${qrTile(S.qr, px, blocked, true)}${withApp() ? scanHint() : ''}
         <div class="pc-line">${ic('computer')}${esc(S.pcName)}</div><span class="mono small tone-sub">${esc(S.displayUrl || '')}</span>
         ${L.renew ? renewCard() : `<div style="display:flex;gap:8px;margin-top:4px">${copyBtn('Copy link')}<button class="btn secondary" data-act="askRenew">${ic('refresh')}New code</button></div>`}
       </div><div class="col">${right}</div></div>`;
@@ -312,7 +370,7 @@
     const actions = st === 'connected' ? [btn('secondary', 'Disconnect', 'linkOff', 'devDisconnect'), btn('secondary', 'Remove', 'trash', 'remove'), btn('danger', 'Ban', 'ban', 'ban')]
       : st === 'banned' ? [btn('secondary', 'Unban', 'undo', 'unban'), btn('secondary', 'Remove', 'trash', 'remove')]
       : [btn('secondary', 'Remove', 'trash', 'remove'), btn('danger', 'Ban', 'ban', 'ban')];
-    const perms = [['download', 'Download files from this computer', 'download'], ['send', 'Send files to this computer', 'sendFile'], ['mic', 'Use as microphone', 'mic']];
+    const perms = [['download', 'Download files from this computer', 'download'], ['send', 'Send files to this computer', 'sendFile'], ['mic', 'Use as microphone', 'mic']].filter(([k]) => has(k === 'mic' ? 'mic' : 'files') && (k !== 'download' || has('downloads')));
     const detail = `<div class="card detail"><div class="detail-head"><span class="big-ic">${ic(kindIcon(sel.kind))}</span><div class="row-text" style="gap:4px">
         ${L.renaming ? `<div class="rename"><input class="text-input" data-k="rename" data-input="renameVal" data-enter="saveRename" maxlength="40" value="${esc(L.renameVal)}" aria-label="Device name"><button class="btn primary" data-act="saveRename">Save</button><button class="btn ghost" data-act="cancelRename">Cancel</button></div>`
           : `<div style="display:flex;align-items:center;gap:2px;min-width:0"><span class="ellipsis" style="font:600 17px var(--sans)">${esc(sel.name)}</span><button class="icon-btn" data-act="startRename" aria-label="Rename" title="Rename">${ic('edit')}</button></div>`}
@@ -322,11 +380,12 @@
         ${sel.mac ? `<span class="mono tone-sub" style="font-size:11.5px" title="Usually a private address the device uses on this network. It can change.">Wi-Fi address ${esc(sel.mac)}</span>` : ''}</div>
       ${siblings.length ? `<div class="sibs"><span class="sub small">Also on this device:</span>${siblings.map((d) => `<button class="btn ghost" style="height:26px;font-size:12px" data-act="pick" data-arg="${d.id}">${esc(d.browser || 'Browser')} · ${d.status === 'connected' ? 'connected' : d.status === 'banned' ? 'banned' : 'allowed'}</button>`).join('')}</div>` : ''}
       <div style="display:flex;gap:8px;flex-wrap:wrap">${actions.join('')}</div>
-      ${st === 'banned' ? '' : `<div style="display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:4px">${perms.map(([k, label, icon]) => {
+      ${st === 'banned' || !perms.length ? '' : `<div style="display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:4px">${perms.map(([k, label, icon]) => {
         const off = k === 'download' && S.downloadsOff;
         return `<div class="perm">${ic(icon)}<span class="row-text"><span style="font:500 13px var(--sans)">${label}</span>${off ? '<span class="row-sub">Turned off for every device in Settings › Files.</span>' : ''}</span>${toggle(sel.perms[k] && !off, 'perm', label, k, off)}</div>`;
       }).join('')}</div>`}
       <div class="note">${ic('info')}<span>${st === 'banned' ? "This device can't connect. Ban covers every browser on it and pairing from its Wi-Fi address, and it changed the pairing code. A device that changes its Wi-Fi address can ask to pair again, and you'll see the approval window."
+        : !perms.length ? 'Remove applies to this browser only; Ban applies to the whole device. A connected device controls the mouse and keyboard, so it can reach anything on the screen.'
         : `Permissions and Remove apply to this browser only; Ban applies to the whole device. Permissions are limits, not a lock: a connected device controls the mouse and keyboard, so it can reach anything on the screen.`}</span></div></div>`;
     return h + `<div class="grid-dev"><div class="col" style="gap:14px">${list}</div>${detail}</div>`;
   }
@@ -361,7 +420,9 @@
   // ---- Settings ----
   const DL = [['Never', 'Never', "Devices can't download anything from this computer."], ['AllowAll', 'Allow all', 'Devices can download what you select in File Explorer, without asking.'], ['Ask', 'Ask every time', 'You approve each download in a small window.']];
   const NOTIFY = [['Once', 'Once per device', "A device's first connection of the day, with a sound."], ['Always', 'Always', 'Every connection. Only the first one of the day plays a sound.'], ['Never', 'Never', 'No notification when a device connects. A newly paired device is still announced.']];
+  const DL_MAC = [['Never', 'Never', "Devices can't download anything from this Mac."], ['AllowAll', 'Allow all', 'Devices can download what you select in Finder, without asking.'], ['Ask', 'Ask every time', 'You approve each download in a small window.']];
   function settings() {
+    if (MAC) return settingsMac();
     const dl = DL.find((d) => d[0] === S.downloadPolicy) || DL[1];
     const nt = NOTIFY.find((d) => d[0] === S.notify) || NOTIFY[0];
     const adapters = S.adapters || [];
@@ -374,7 +435,7 @@
         + `<div class="stack"><div class="row-text"><span class="row-label">Notify when a device connects</span><span class="row-sub">${nt[2]}</span></div>${seg(NOTIFY.map((n) => [n[0], n[1]]), nt[0], 'notify', 'Notify when a device connects')}</div>`)}
       ${sec('Updates', updatesSection())}
       ${sec('Files', `<div class="stack"><span class="row-label">Received files folder</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="path"><span>${esc(S.folder)}</span></span>
-          <button class="btn secondary" style="height:34px" data-act="changeFolder">Change</button><button class="btn secondary" style="height:34px" data-act="openFolder" data-arg="received">Open folder</button></div>
+          ${S.light ? '' : '<button class="btn secondary" style="height:34px" data-act="changeFolder">Change</button>'}<button class="btn secondary" style="height:34px" data-act="openFolder" data-arg="received">Open folder</button></div>
           <span class="row-sub">A received file is also pasted into the app that's in front.</span></div>`
         + row('Save into the folder that is open in File Explorer', 'When a File Explorer window is in front, a sent file lands in that folder instead of the received-files folder. The device shows where the file will go and can choose the received-files folder for a send.', toggle(S.saveToOpenFolder, 'set', 'Save into the open File Explorer folder', 'saveToOpenFolder'))
         + row('Ask before saving received files', 'A small window asks you to Save or Decline.', toggle(S.askSave, 'set', 'Ask before saving received files', 'askSave'))
@@ -394,6 +455,40 @@
         + row('Troubleshooting mode', S.troubleshooting ? `Detailed logs are on until ${esc(S.troubleshootUntil || '')}, then it turns itself off. Same rules: no typed text, names or addresses.` : 'Turn on when asked to, before reproducing a problem: detailed logs for 24 hours, then it turns itself off.', toggle(S.troubleshooting, 'set', 'Troubleshooting mode', 'troubleshooting')), ' style="padding-bottom:8px"')}
     </div>`;
   }
+  function settingsMac() {
+    const nt = NOTIFY.find((d) => d[0] === S.notify) || NOTIFY[0];
+    const sec = (label, body) => `<div class="group"><span class="sec-label">${label}</span><div class="card rows">${body}</div></div>`;
+    const row = (label, sub, ctl) => `<div class="row"><div class="row-text"><span class="row-label">${label}</span>${sub ? `<span class="row-sub">${sub}</span>` : ''}</div>${ctl}</div>`;
+    return `<span class="h-page">Settings</span><div class="col-max">
+      ${S.error ? `<div class="banner" style="align-items:center">${ic('alert')}<span style="flex:1">${esc(S.error)}</span><button class="icon-btn" data-act="dismissError" aria-label="Dismiss">${ic('x')}</button></div>` : ''}
+      ${sec('General', row('Open at login', 'Waits in the menu bar, so a device can connect any time.', toggle(S.startup, 'set', 'Open at login', 'startup'))
+        + `<div class="stack"><div class="row-text"><span class="row-label">Notify when a device connects</span><span class="row-sub">${nt[2]}</span></div>${seg(NOTIFY.map((n) => [n[0], n[1]]), nt[0], 'notify', 'Notify when a device connects')}</div>`
+        + (S.notifyBlocked ? `<div class="stack"><div class="row" style="padding:0"><div class="row-text"><span class="row-label">Notifications are off</span><span class="row-sub">macOS doesn't show notifications from ${esc(APP)}, so connecting devices, newly paired devices and updates aren't announced.</span></div><span class="pill tone-amber"><span class="dot"></span>Off</span></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn primary" style="height:34px" data-act="openNotifications">Open System Settings${ic('ext')}</button></div></div>` : ''))}
+      ${sec('Control', accessRow())}
+      ${has('files') ? sec('Files', `<div class="stack"><span class="row-label">Received files folder</span><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="path"><span>${esc(S.folder || '')}</span></span>
+          ${S.light ? '' : '<button class="btn secondary" style="height:34px" data-act="changeFolder">Change</button>'}<button class="btn secondary" style="height:34px" data-act="openFolder" data-arg="received">Open folder</button></div>
+          <span class="row-sub">A file sent from a device is saved here and shown in Finder.</span></div>`
+        + (has('downloads') ? (() => { const d = DL_MAC.find((x) => x[0] === S.downloadPolicy) || DL_MAC[1];
+          return `<div class="stack"><span class="row-label">Allow downloading files from this Mac</span>${seg(DL_MAC.map((x) => [x[0], x[1]]), d[0], 'dlPolicy', 'Allow downloading files')}<span class="row-sub">${d[2]} Select files or folders in Finder, then tap Download on the device. The first time, macOS asks whether Tonttu may see what's selected in Finder. Folders and several files arrive as one zip.</span></div>`; })() : '')) : ''}
+      ${has('mic') ? sec('Microphone', micSection()) : ''}
+      ${S.updatesEnabled ? sec('Updates', updatesSection()) : ''}
+    </div>`;
+  }
+  // macOS lets an app move the pointer and type only once it is on in Privacy & Security › Accessibility.
+  // Newer versions call that list Device Control and Data Access; the app sends the name this Mac uses.
+  const accessName = () => esc(S.accessName || 'Accessibility');
+  function accessRow() {
+    return `<div class="stack"><div class="row" style="padding:0"><div class="row-text"><span class="row-label">Control this Mac</span><span class="row-sub">${S.accessibility
+        ? esc(APP) + ' can move the pointer and type. You can turn it off in System Settings › Privacy & Security › ' + accessName() + '.'
+        : "Devices connect, but the pointer and keyboard don't respond until " + esc(APP) + " is on in System Settings › Privacy & Security › " + accessName() + "."}</span></div>
+        <span class="pill ${S.accessibility ? 'tone-green' : 'tone-amber'}"><span class="dot"></span>${S.accessibility ? 'Allowed' : 'Not allowed'}</span></div>
+      ${S.accessibility ? '' : `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn primary" style="height:34px" data-act="access">Open System Settings${ic('ext')}</button><button class="btn secondary" style="height:34px" data-act="revealApp">Show ${esc(APP)} in Finder</button></div>
+        <span class="row-sub">${accessHelp()}</span>`}</div>`;
+  }
+  A.access = () => call('accessibility');
+  A.openNotifications = () => call('openNotifications');
+  A.revealApp = () => call('revealApp');
   A.set = (key, el) => { const value = el.getAttribute('aria-checked') !== 'true'; S[key] = value; render(); call('set', { key, value }); };
   A.notify = (v) => { S.notify = v; render(); call('set', { key: 'notify', value: v }); };
   A.dlPolicy = (v) => { S.downloadPolicy = v; render(); call('set', { key: 'downloadPolicy', value: v }); };
@@ -408,24 +503,56 @@
   A.fbPreview = () => call('feedbackPreview');
 
   // Microphone: any virtual audio cable works; known ones are found automatically, others can be chosen.
+  // Tonttu Microphone, the Mac app's own driver: install, update or remove (each asks for the Mac password).
+  function ownMicRow() {
+    const st = S.ownMic || 'missing';
+    const busy = st === 'busy';
+    if (L.micRemoveAsk && st === 'installed') {
+      return `<div class="stack"><div class="row-text"><span class="row-label">Remove Tonttu Microphone?</span><span class="row-sub">Apps that use it as their microphone lose it. macOS asks for your Mac password, and the sound stops for a moment.</span></div>
+        <div style="display:flex;gap:8px"><button class="btn primary" data-act="micRemove">Remove</button><button class="btn secondary" data-act="micRemoveCancel">Cancel</button></div></div>`;
+    }
+    const sub = busy ? 'Waiting for macOS…'
+      : st === 'installed' ? 'Installed. In your call or recording app, choose <span class="strong">Tonttu Microphone</span> as the microphone.'
+        : st === 'outdated' ? 'A newer version comes with this app. Updating asks for your Mac password, and the sound stops for a moment.'
+          : 'Lets your phone or tablet be this Mac\'s microphone in any app. Installing asks for your Mac password, and the sound stops for a moment.';
+    const btn = busy ? '<button class="btn secondary" style="height:34px" disabled>Working…</button>'
+      : st === 'installed' ? '<button class="btn secondary" style="height:34px" data-act="micRemoveAsk">Remove</button>'
+        : `<button class="btn primary" style="height:34px" data-act="micInstall">${st === 'outdated' ? 'Update' : 'Install'}</button>`;
+    return `<div class="row"><div class="row-text"><span class="row-label">Tonttu Microphone</span><span class="row-sub">${sub}</span></div>${btn}</div>`;
+  }
+  A.micInstall = async () => { await call('micInstall'); };
+  A.micRemoveAsk = () => { L.micRemoveAsk = true; render(); };
+  A.micRemoveCancel = () => { L.micRemoveAsk = false; render(); };
+  A.micRemove = async () => { L.micRemoveAsk = false; render(); await call('micRemove'); };
+
+  // Windows: the virtual cable comes from its maker's website; nothing of it is bundled or installed here.
+  const CABLE_STEPS = ['Download VB-CABLE from vb-audio.com.', 'Unzip the file. Inside the folder, right-click VBCABLE_Setup_x64 and choose Run as administrator.', 'Click Install Driver, then restart the computer.'];
+  const cableButtons = () => `<button class="btn primary" style="height:34px" data-act="openUrl" data-arg="https://vb-audio.com/Cable/">Open vb-audio.com${ic('ext')}</button><button class="btn secondary" style="height:34px" data-act="checkMic">${L.micChecking ? 'Checking…' : 'Check again'}</button>`;
+
   function micSection() {
     const c = S.micChosen;
     const targets = S.micTargets || [];
-    const status = `<div class="row"><div class="row-text"><span class="row-label">Virtual audio cable</span><span class="row-sub">${c
+    const kind = MAC ? 'virtual audio driver' : 'virtual cable';
+    let status = `<div class="row"><div class="row-text"><span class="row-label">${MAC ? 'Virtual audio driver' : 'Virtual audio cable'}</span><span class="row-sub">${c
         ? (c.cable ? `The device's microphone plays into ${esc(c.cable)}. In your call or recording app, choose <span class="strong">${esc(c.recording)}</span> as the microphone.`
-          : `The device's microphone plays into ${esc(c.name)}, which isn't a known virtual cable. If that's your speakers or headphones, you'll hear yourself.`)
+          : `The device's microphone plays into ${esc(c.name)}, which isn't a known ${kind}. If that's your speakers or headphones, you'll hear yourself.`)
         : 'Needed to use a phone or tablet as a microphone.'}</span></div>
       <span class="pill ${c ? (c.cable ? 'tone-green' : 'tone-amber') : 'tone-amber'}"><span class="dot"></span>${c ? (c.cable ? 'Installed' : 'Check device') : 'Missing'}</span></div>`;
-    const install = c ? '' : `<div class="stack"><span class="sub2 small" style="line-height:1.5">A virtual audio cable passes the voice from your phone or tablet to your apps as a microphone. VB-CABLE is free and the simplest; VoiceMeeter and Virtual Audio Cable work too. They're made by other companies, and ${esc(APP)} doesn't install them for you. After installing, restart the computer.</span>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="openUrl" data-arg="https://vb-audio.com/Cable/">Download VB-CABLE${ic('ext')}</button><button class="btn secondary" data-act="checkMic">${L.micChecking ? 'Checking…' : 'Check again'}</button><span class="mono tone-sub" style="font-size:11.5px">vb-audio.com/Cable</span></div></div>`;
-    if (!targets.length) return status + install;
-    const auto = { id: null, label: 'Automatic', meta: S.micAuto || 'no virtual cable found' };
-    const opts = [auto].concat(targets.map((t) => ({ id: t.id, label: t.name, meta: t.cable ? 'virtual cable' : 'speakers / other' })));
+    const install = c ? '' : MAC ? `<div class="stack"><span class="sub2 small" style="line-height:1.5">BlackHole 2ch or Loopback work too if you already use one. An iPhone signed in to the same Apple Account can also be the Mac's microphone without ${esc(APP)}: choose it as the input in System Settings › Sound.</span></div>` : `<div class="stack"><span class="sub2 small" style="line-height:1.5">A virtual audio cable passes the voice from your phone or tablet to your apps as a microphone. VB-CABLE is free and the simplest; VoiceMeeter and Virtual Audio Cable work too. They're made by other companies, and ${esc(APP)} doesn't install them for you.</span>
+      ${steps(CABLE_STEPS)}
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${cableButtons()}</div></div>`;
+    const own = MAC ? ownMicRow() : '';
+    // On the Mac, with nothing installed, the Tonttu Microphone row already says what's missing.
+    // ...and once it's installed and in use, it says that too.
+    if (MAC && (!c || c.cable === 'Tonttu Microphone')) status = '';
+    if (!targets.length) return own + status + install;
+    const auto = { id: null, label: 'Automatic', meta: S.micAuto || `no ${kind} found` };
+    const opts = [auto].concat(targets.map((t) => ({ id: t.id, label: t.name, meta: t.cable ? kind : 'speakers / other' })));
     const sel = opts.find((o) => o.id === (S.micDevice || null)) || auto;
-    const picker = `<div class="stack"><div class="row-text"><span class="row-label">Send the device's microphone to</span><span class="row-sub">Automatic uses the first virtual cable it finds. Choose another only if you use a different cable.</span></div>
+    const picker = `<div class="stack"><div class="row-text"><span class="row-label">Send the device's microphone to</span><span class="row-sub">${MAC ? 'Automatic uses the first virtual audio driver it finds. Choose another only if you use a different one.' : 'Automatic uses the first virtual cable it finds. Choose another only if you use a different cable.'}</span></div>
       <button class="picker" data-act="toggleMic" aria-expanded="${!!L.micOpen}"><span class="ellipsis" style="flex:1">${esc(sel.label)}</span><span class="meta">${esc(sel.meta)}</span><span class="tone-sub" style="display:flex">${ic(L.micOpen ? 'chevU' : 'chevD')}</span></button>
       ${L.micOpen ? `<div class="menu" role="radiogroup">${opts.map((o) => `<button role="radio" aria-checked="${o === sel}" data-act="pickMic" data-arg="${esc(o.id || '')}"><span class="check">${o === sel ? ic('check') : ''}</span><span class="ellipsis" style="flex:1">${esc(o.label)}</span><span class="meta">${esc(o.meta)}</span></button>`).join('')}</div>` : ''}</div>`;
-    return status + install + picker;
+    return own + status + install + picker;
   }
   // Updates (docs/auto-update.md): signed, checked by the app and again by the helper service, installed silently.
   const UPD = [['Automatic', 'Automatic', 'Installs when no device has been connected for 10 minutes. The app restarts on its own.'], ['NotifyOnly', 'Notify me', 'Tells you when an update is ready. You choose when to install.'], ['Off', 'Off', "Doesn't check. You can still check by hand here."]];
@@ -473,16 +600,25 @@
   A.pickMic = (id) => { L.micOpen = false; S.micDevice = id || null; render(); call('set', { key: 'micDevice', value: id || null }); };
 
   // ---- Help ----
+  // The causes in the order they're worth checking; `own` = what only this kind of computer needs.
+  function cantConnect(own) {
+    return (S.vpn ? ['A VPN is on on this computer right now, and it can keep devices away. Turn it off and scan the code again.'] : [])
+      .concat(['The device and the computer need to be on the same Wi-Fi, or on the same router when the computer uses a cable. Mobile data won\'t work. Compare the network names in the Wi-Fi settings of both.',
+        'Guest networks keep devices apart on purpose. Connect both to your main Wi-Fi.'],
+      S.vpn ? ['Turn off a VPN on the phone or tablet too.'] : ['Turn off any VPN, on the phone or tablet and on the computer, then scan the code again.'],
+      own, ['Still nothing? Some routers and Wi-Fi extenders have a setting that keeps devices apart, called AP isolation, client isolation or similar. Turn it off in the router\'s settings.',
+        'After 10 different wrong codes, the computer ignores that device for 15 minutes. Then scan the current code.']);
+  }
   function helpContent() {
     const pc = S.pcName || 'this computer';
     return [
       { t: 'Getting connected', items: [
-        { id: 'connect', q: 'How do I connect my phone or tablet?', go: 'connect', a: [`Open ${APP} on the computer. The Connect page shows a QR code. You can also click the tray icon next to the clock.`, "Scan the code with the camera of your phone or tablet. The remote opens in its browser, so there's nothing to install.", 'The device and the computer need to be on the same Wi-Fi. The first time, click Allow on the computer.'] },
+        { id: 'connect', q: 'How do I connect my phone or tablet?', go: 'connect', a: [`Open ${APP} on the computer. The Connect page shows a QR code. You can also click the tray icon next to the clock.`, "Scan the code with the camera of your phone or tablet. The remote opens in its browser, so there's nothing to install.", 'The device and the computer need to be on the same Wi-Fi. The first time, click Allow on the computer.'].concat(IOS_APP ? [`On an iPhone or iPad you can use the ${IOS_NAME} app from the App Store instead: scan the code from inside the app.`] : []) },
         { id: 'again', q: 'Do I need to scan every time?', a: ['No. A paired device reconnects on its own, also after the computer restarts. Add the remote to the home screen to open it like an app.', "If the computer's network address changes (another Wi-Fi, a new router), scan the code again."] },
-        { id: 'cant', q: "My phone or tablet can't connect", a: ["Check that the device and the computer are on the same Wi-Fi. Mobile data won't work.", 'Guest networks often keep devices apart. Connect the device to your main Wi-Fi.', 'If the computer has Wi-Fi and a cable, or a VPN, the code may use the wrong address. Pick the right one in Settings › Network › Network adapter.', 'After 10 different wrong codes, the computer ignores that device for 15 minutes. Scan the current code.'] },
+        { id: 'cant', q: "My phone or tablet can't connect", a: cantConnect(["Windows may mark the network as Public and block devices. The Connect page says so, and fixes it.", 'If the computer has both Wi-Fi and a cable, the code may use the wrong address. Pick the right one in Settings › Network › Network adapter.']) },
         { id: 'public', q: 'The network is marked Public', go: 'connect', a: ['Windows blocks devices on networks it marks as Public. On the Connect page choose Mark as Private, or turn on Allow devices on networks Windows marks as Public in Settings › Network.'] }] },
       { t: 'Certificate warning', items: [
-        { id: 'why', q: 'Why does the browser warn about the certificate?', a: ['The connection is encrypted with a certificate made by your own computer, not by a company the browser already knows. That is why it warns.', 'The connection stays on your home network. Install the certificate once on each phone or tablet and the warning goes away.'] },
+        { id: 'why', q: 'Why does the browser warn about the certificate?', a: ['The connection is encrypted with a certificate made by your own computer, not by a company the browser already knows. That is why it warns.', 'The connection stays on your home network. Install the certificate once on each phone or tablet and the warning goes away.'].concat(IOS_APP ? [`The ${IOS_NAME} app for iPhone and iPad needs no certificate and shows no warning.`] : []) },
         { id: 'install', q: 'How do I install the certificate on an iPhone?', go: 'certificate', a: ['1. Open Certificate in the app. Scan the code with the iPhone camera and tap Allow.', `2. Open Settings › General › VPN & Device Management. Tap the “${APP} - ${pc}” profile, then Install.`, `3. Open Settings › General › About › Certificate Trust Settings and turn on full trust for “${APP} Local Authority (${pc})”.`, "You only do this once per device. It keeps working when the computer's address changes."] },
         { id: 'installAndroid', q: 'How do I install the certificate on an Android phone?', go: 'certificate', a: ['1. Open Certificate in the app, choose Android and scan the code. If the browser warns, tap Advanced › Proceed; the certificate file downloads.', '2. Open Settings › Security & privacy › More security settings › Encryption & credentials › Install a certificate › CA certificate (Samsung: Security and privacy › Other security settings › Install from device storage).', `3. Confirm, then pick the downloaded “${APP.toLowerCase()}-ca.crt”.`, 'Works in Chrome and Samsung Internet. Firefox on Android ignores certificates you add yourself, so there you continue past the warning.'] }] },
       { t: 'Home screen icon', items: [
@@ -509,13 +645,35 @@
         { id: 'priv', q: 'Does anything leave my home network?', link: { label: 'Privacy policy', href: 'https://tontturemote.app/privacy' }, a: ["The remote itself never: the device and the computer talk directly on your local network. There's no account and no cloud.", 'Update checks fetch a small file from the website; downloads come from GitHub. Only the app version is sent, plus the IP address any website sees.', 'Feedback only leaves when you send the email yourself.'] }] },
     ];
   }
+  // The Mac's own answers where Windows' don't apply.
+  function helpMac(secs) {
+    const swap = {
+      connect: (it) => ({ ...it, a: [`Open ${APP} on the Mac. The Connect page shows a QR code. You can also click the ${APP} icon in the menu bar and choose Show QR Code.`].concat(it.a.slice(1)) }),
+      cant: (it) => ({ ...it, a: cantConnect([`If the Mac's firewall is on, allow ${APP} in System Settings › Network › Firewall › Options.`]) }),
+      public: null, admin: null,
+      send: has('files') ? (it) => ({ ...it, a: ['Tap Send file in the remote and choose photos, videos or files. They are saved to ' + (S.light ? 'Downloads › Tonttu Received' : 'the received files folder (Settings › Files, Downloads › Tonttu Received unless you change it)') + ' and shown in Finder.', 'Send clipboard in the same sheet pastes the device\'s copied text or image into the app in front on the Mac.'] }) : null,
+      down: has('downloads') ? (it) => ({ ...it, a: ['If Settings › Files allows it. Select files or folders in Finder, then tap Download on the device. The first time, macOS asks whether ' + APP + ' may see what is selected in Finder.', it.a[1]] }) : null,
+      mic: has('mic') ? (it) => ({ ...it, link: null, a: ['Its microphone needs Tonttu Microphone on the Mac. Install it once in Settings › Microphone: macOS asks for your Mac password, and the sound stops for a moment while it loads. No restart is needed.', 'Tap the microphone button in the remote. In your call or recording app, choose Tonttu Microphone as the microphone.', 'Too loud or too quiet? Choose Tonttu Microphone in System Settings › Sound › Input and move its Input volume slider.', 'BlackHole or Loopback work too if you already use one: Settings › Microphone lets you choose it.', 'An iPhone signed in to the same Apple Account can also be the Mac\'s microphone without ' + APP + ': choose it as the input in System Settings › Sound.'] }) : null,
+      close: () => ({ id: 'close', q: 'I closed the window. Is the app still running?', a: [`Yes. ${APP} keeps running in the menu bar. To quit, click its icon in the menu bar and choose Quit ${APP}.`] }),
+      power: (it) => ({ ...it, a: it.a.slice(0, 2).concat(['The login window, the lock screen and your Mac password never can.']) }),
+      priv: (it) => (S.light ? { ...it, a: [it.a[0]].concat(it.a.slice(2)) } : it), // the App Store updates Light
+      sent: has('apps') ? undefined : (it) => ({ ...it, a: it.a.map((p) => p.startsWith('The names of open windows') ? 'The name of the app in front, and what is playing.' : p) }),
+      wifi: (it) => ({ ...it, a: ["It's made for your home network. On public networks (café, hotel, airport) other people share the Wi-Fi, so don't pair there."].concat(it.a.slice(1)) }),
+    };
+    const access = { id: 'access', q: `Why does ${APP} need permission to control the Mac?`, go: 'settings', a: [`macOS lets an app move the pointer and type only when it is on in System Settings › Privacy & Security › ${accessName()}. Without it, a device connects but nothing on the Mac responds.`, `Turn on ${APP} there. If it isn't in the list, click + under the list and choose ${APP}. Settings › Control in ${APP} opens the right place.`, `Until it is on, ${APP} shows no pairing code. If it is on and ${APP} still says it isn't allowed, select it in the list, remove it with −, then add it again with +. That can happen after moving to another Mac.`, 'It is never used while the Mac is locked: the lock screen and the login window ignore the device.'] };
+    const remove = { id: 'remove', q: `How do I remove ${APP} from this Mac?`, a: (has('mic') ? ['If you installed Tonttu Microphone, remove it first: Settings › Microphone › Remove.'] : []).concat([`Click the ${APP} icon in the menu bar and choose Quit ${APP}, then move ${APP} from Applications to the Trash.`, `To remove what it leaves behind: in System Settings › Privacy & Security › ${accessName()}, select ${APP} and click −; in General › Login Items, remove ${APP}; delete the folder Library › ${S.light ? 'Containers › ' + APP : 'Application Support › ' + APP} in your home folder; and in Keychain Access, search for app.tontturemote.mac${S.light ? '.light' : ''} and delete what it finds.`, 'On each phone or tablet, remove the certificate profile if you installed one.']) };
+    return secs.map((sec) => ({
+      t: sec.t === 'Start with Windows' ? 'Menu bar' : sec.t,
+      items: (sec.t === 'Start with Windows' ? [access, remove] : []).concat(sec.items.map((it) => (it.id in swap ? (swap[it.id] === undefined ? it : swap[it.id] && swap[it.id](it)) : it)).filter(Boolean)),
+    })).filter((sec) => sec.items.length);
+  }
   function help() {
-    const secs = helpContent();
+    const secs = MAC ? helpMac(helpContent()) : helpContent();
     if (L.art) {
       const sec = secs.find((s) => s.items.some((i) => i.id === L.art));
       const it = sec && sec.items.find((i) => i.id === L.art);
       if (it) {
-        const goLabel = { connect: 'Go to Connect', certificate: 'Open Certificate', devices: 'Open Devices' }[it.go];
+        const goLabel = { connect: 'Go to Connect', certificate: 'Open Certificate', devices: 'Open Devices', settings: 'Open Settings' }[it.go];
         return `<div class="article"><button class="btn ghost" style="align-self:flex-start;font-size:13px;font-weight:500;padding:0 10px 0 6px" data-act="closeArt">${ic('arrowL')}All help</button>
           <div style="display:flex;flex-direction:column;gap:8px"><span class="sec-label" style="padding:0">${esc(sec.t)}</span><span class="h-page" style="line-height:1.3;text-wrap:balance">${esc(it.q)}</span></div>
           <div style="display:flex;flex-direction:column;gap:12px">${it.a.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
@@ -530,13 +688,13 @@
         <label class="search">${ic('search')}<input data-k="q" data-input="setQ" value="${esc(L.q)}" placeholder="Search help" aria-label="Search help" autocomplete="off" spellcheck="false">${L.q ? `<button class="icon-btn" data-act="clearQ" aria-label="Clear search">${ic('x')}</button>` : ''}</label></div>
       <div class="help-col">${shown.map((s) => `<div class="group"><span class="sec-label">${esc(s.t)}</span><div class="help-card">${s.items.map((it) => `<button class="qa" data-act="article" data-arg="${it.id}"><span style="flex:1;text-wrap:pretty">${esc(it.q)}</span>${ic('chevR')}</button>`).join('')}</div></div>`).join('')}
         ${shown.length ? '' : `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:40px 24px"><span class="tone-sub">${ic('searchOff')}</span><span style="font:600 15px var(--sans)">No answers for “${esc(L.q)}”</span><span class="sub" style="max-width:300px">Try another word, like Wi-Fi, certificate or microphone.</span></div>`}
-        ${web ? (S.feedbackEmail ? `<a class="link-row" style="margin-bottom:8px;text-decoration:none;color:inherit" href="mailto:${esc(S.feedbackEmail)}?subject=${encodeURIComponent(APP + ' feedback')}"><span class="tile">${ic('mail')}</span><span class="row-text" style="gap:2px"><span style="font:600 13px var(--sans)">Send feedback by email</span><span class="sub small">${esc(S.feedbackEmail)}</span></span><span class="tone-sub" style="display:flex">${ic('ext')}</span></a>` : '') : `<button class="link-row" style="margin-bottom:8px" data-act="go" data-arg="feedback"><span class="tile">${ic('chat')}</span><span class="row-text" style="gap:2px"><span style="font:600 13px var(--sans)">Send feedback or request a feature</span><span class="sub small">Report a problem or suggest something new.</span></span><span class="tone-sub" style="display:flex">${ic('chevR')}</span></button>`}</div>`;
+        ${web ? `<a class="link-row" style="margin-bottom:8px;text-decoration:none;color:inherit" href="https://tontturemote.app/contact" target="_blank" rel="noopener"><span class="tile">${ic('chat')}</span><span class="row-text" style="gap:2px"><span style="font:600 13px var(--sans)">Send feedback or request a feature</span><span class="sub small">Opens the form on tontturemote.app.</span></span><span class="tone-sub" style="display:flex">${ic('ext')}</span></a>` : `<button class="link-row" style="margin-bottom:8px" data-act="go" data-arg="feedback"><span class="tile">${ic('chat')}</span><span class="row-text" style="gap:2px"><span style="font:600 13px var(--sans)">Send feedback or request a feature</span><span class="sub small">Report a problem or suggest something new.</span></span><span class="tone-sub" style="display:flex">${ic('chevR')}</span></button>`}</div>`;
   }
   A.setQ = (v) => { L.q = v; render(); };
   A.clearQ = () => { L.q = ''; render(); const i = app.querySelector('[data-k="q"]'); if (i) i.focus(); };
   A.closeArt = () => { L.art = null; L.scrollTop = true; render(); };
 
-  // ---- Feedback (stopgap: the user's email app sends it) ----
+  // ---- Feedback: Send posts to the contact Worker (S.contactApi, both apps); "Open in email" is the alternative ----
   function feedback() {
     const back = `<button class="btn ghost" style="align-self:flex-start;font-size:13px;font-weight:500;padding:0 10px 0 6px" data-act="go" data-arg="help">${ic('arrowL')}Help</button>`;
     const r = L.fres;
@@ -581,10 +739,10 @@
       <label class="field"><span style="font:500 13px var(--sans)">Message</span><textarea rows="6" maxlength="5000" data-k="msg" data-input="setMsg" placeholder="${ph}">${esc(L.msg)}</textarea></label>
       ${online ? `<label class="field"><span style="font:500 13px var(--sans)">Your email <span class="sub small" style="font-weight:400">(optional, only for a reply)</span></span><input type="email" maxlength="200" data-k="email" data-input="setEmail" value="${esc(L.email)}" placeholder="you@example.com" autocomplete="email" spellcheck="false"></label>` : ''}
       ${online ? `<div class="card pad" style="display:flex;align-items:center;gap:10px;padding:10px 14px">${L.file ? `<span class="path" style="flex:1;min-width:0;gap:8px">${ic('doc')}<span style="overflow:hidden;text-overflow:ellipsis">${esc(L.file.name)}</span><span class="sub small" style="flex:none">${fmtSize(L.file.size)}</span></span><button class="btn ghost" style="height:28px;font-size:12px" data-act="fbClearFile">Remove</button>` : `<button class="btn secondary" style="height:30px;font-size:12px" data-act="fbPickFile">${ic('doc')}Attach a file</button><span class="sub small">A screenshot, a recording, anything up to 10 MB.</span>`}</div>` : ''}
-      ${L.ftype === 'problem' || L.ftype === 'security' ? `<div class="card pad" style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"><div style="display:flex;align-items:center;gap:10px">
+      ${(L.ftype === 'problem' || L.ftype === 'security') ? `<div class="card pad" style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"><div style="display:flex;align-items:center;gap:10px">
         <button role="checkbox" aria-checked="${L.diag}" data-act="toggleDiag" style="display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;font:500 13px var(--sans)"><span class="check-box">${L.diag ? ic('check') : ''}</span>Attach diagnostics</button>
         <div style="flex:1"></div><button class="btn ghost" style="height:26px;font-size:12px;font-weight:500" data-act="toggleIncl">What's included${ic(L.incl ? 'chevU' : 'chevD')}</button></div>
-        ${L.incl ? `<div style="display:flex;flex-direction:column;gap:8px;padding-left:28px"><span class="sub small" style="line-height:1.55">Your message, the app and Windows versions, and the app's logs from the last 3 days${online ? ', as a zip file attached to the message' : ', saved as a zip on the Desktop for you to attach'}. Addresses, your Windows user name, email addresses and anything key-like are blanked out first. Never pairing codes, keys or what you type.</span><button class="btn secondary" style="height:30px;font-size:12px;align-self:flex-start" data-act="fbPreview">Show the exact text</button></div>` : ''}</div>` : ''}
+        ${L.incl ? `<div style="display:flex;flex-direction:column;gap:8px;padding-left:28px"><span class="sub small" style="line-height:1.55">Your message, ${MAC ? "the app and macOS versions, and the app's log since it was last opened" : "the app and Windows versions, and the app's logs from the last 3 days"}${online ? ', as a zip file attached to the message' : ', saved as a zip on the Desktop for you to attach'}. Addresses, your ${MAC ? '' : 'Windows '}user name, email addresses and anything key-like are blanked out first. Never pairing codes, keys or what you type.</span><button class="btn secondary" style="height:30px;font-size:12px;align-self:flex-start" data-act="fbPreview">Show the exact text</button></div>` : ''}</div>` : ''}
       ${online || S.feedbackEmail ? '' : '<div class="note">' + ic('info') + '<span>This version has no feedback address yet. The email opens without a recipient.</span></div>'}
       ${online ? `<span class="sub small">Sent over the internet to the developer's mailbox; the <button class="btn link" style="height:auto;padding:0;font-size:12px" data-act="openUrl" data-arg="${esc((S.website || '') + '/privacy')}">privacy policy</button> says what is kept.</span>` : ''}
       <div class="actions" style="padding-bottom:8px"><button class="btn secondary md" data-act="go" data-arg="help">Cancel</button>${online && S.feedbackEmail ? `<button class="btn secondary md" data-act="sendFbMail"${L.msg.trim() && !L.sending ? '' : ' disabled'}>${ic('mail')}Open in email</button>` : ''}<button class="btn primary md" data-act="${online ? 'sendFb' : 'sendFbMail'}"${L.msg.trim() && !L.sending ? '' : ' disabled'}>${ic(online ? 'send' : 'mail')}${L.sending ? (online ? 'Sending…' : 'Opening…') : (online ? 'Send' : 'Open in email')}</button></div></div>`;
@@ -626,11 +784,11 @@
   // ---- About ----
   function about() {
     return `<div class="article" style="max-width:560px;gap:20px"><div style="display:flex;align-items:center;gap:16px">${appIcon(56)}
-        <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px"><span class="h-page">${esc(APP)}</span><span class="tag" style="height:22px;font-size:11px">Beta</span></div><span class="sub">Control this computer from your phone or tablet.</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px"><span class="h-page">${esc(APP)}</span>${/-/.test(S.semVersion || '-') ? '<span class="tag" style="height:22px;font-size:11px">Beta</span>' : ''}</div><span class="sub">Control this computer from your phone or tablet.</span></div></div>
       <div class="card rows"><div class="row" style="padding:12px 0"><span class="sub2" style="flex:1;font-weight:500">Version</span><span class="mono small">${esc(S.semVersion || S.version)}</span></div>
         ${S.buildDate ? `<div class="row" style="padding:12px 0"><span class="sub2" style="flex:1;font-weight:500">Build date</span><span class="mono small">${esc(S.buildDate)}</span></div>` : ''}
         <div class="row" style="padding:10px 0;gap:12px"><span class="sub2" style="font-weight:500">Data folder</span><span class="mono small ellipsis" style="flex:1;text-align:right">${esc(S.dataFolder)}</span><button class="btn secondary" style="height:30px;font-size:12px" data-act="openFolder" data-arg="data">Open</button></div></div>
-      <div class="help-card"><button class="list-btn" data-act="aboutCheck"${L.updChecking ? ' disabled' : ''}>${ic('refresh')}<span style="flex:1">${L.updChecking ? 'Checking for updates…' : 'Check for updates'}</span>${ic('chevR')}</button>
+      <div class="help-card">${MAC && !S.updatesEnabled ? '' : `<button class="list-btn" data-act="aboutCheck"${L.updChecking ? ' disabled' : ''}>${ic('refresh')}<span style="flex:1">${L.updChecking ? 'Checking for updates…' : 'Check for updates'}</span>${ic('chevR')}</button>`}
         ${L.aboutChecked && !L.updChecking ? `<div class="row" style="padding:10px 16px;gap:12px"><span class="sub small" style="flex:1">${esc(S.lastCheckResult || '')}</span>${S.update ? `<button class="btn primary" style="height:30px;font-size:12px" data-act="updInstall"${L.updInstalling ? ' disabled' : ''}>${L.updInstalling ? 'Installing…' : 'Install now'}</button>` : ''}</div>` : ''}
         ${S.website ? `<button class="list-btn" data-act="openUrl" data-arg="${esc(S.website)}/licence">${ic('doc')}<span style="flex:1">Licence agreement</span>${ic('ext')}</button>
         <button class="list-btn" data-act="openUrl" data-arg="${esc(S.website)}/privacy">${ic('shieldCheck')}<span style="flex:1">Privacy policy</span>${ic('ext')}</button>` : ''}
@@ -644,55 +802,125 @@
   A.aboutCheck = async () => { L.aboutChecked = true; await A.updCheck(); };
 
   // ---- Welcome (first run, inside the app window) ----
+  // An optional last step for the microphone: a Mac that carries Tonttu Microphone installs it there; on Windows it
+  // shows where the virtual cable comes from. Both are in Settings › Microphone later.
+  // Under the welcome's pairing code: the browser's warning looks like an attack to someone who wasn't told about it.
+  const warningCard = () => `<div class="card pad" style="display:flex;gap:12px;align-items:flex-start;border-color:var(--amber-line)"><span class="tile" style="background:var(--amber-bg);color:var(--amber)">${ic('shieldAlert')}</span>
+      <div style="flex:1;min-width:0"><div class="row-text" style="gap:6px;padding-bottom:4px"><span style="font:600 14px var(--sans)">The browser will show a security warning</span><span class="sub" style="line-height:1.55">That's expected. The connection is encrypted, but with a certificate this computer made itself, so the browser doesn't know it.${withApp() ? ` The ${esc(IOS_NAME)} app for iPhone and iPad shows no warning.` : ''}</span></div>
+        <div class="rows"><div class="row" style="padding:12px 0"><div class="row-text"><span class="row-label">Continue past the warning</span><span class="row-sub">On iPhone and iPad, tap Show Details, then visit this website.<br>On Android, tap Advanced, then Proceed.</span></div></div>
+        <div class="row" style="padding:12px 0 0"><div class="row-text"><span class="row-label">Or install the certificate</span><span class="row-sub">Once per device. The warning doesn't come back.</span></div><button class="btn secondary" style="height:34px;padding-right:8px" data-act="wcert">Install certificate${ic('chevR')}</button></div></div></div></div>`;
+  const wsteps = () => MAC ? ['intro', 'access', 'scan', 'start'].concat(has('mic') && S.ownMic ? ['mic'] : []) : ['intro', 'scan', 'start', 'mic'];
   function welcome() {
-    const st = L.step;
-    let h = `<div class="welcome-wrap"><div class="welcome"><div class="w-dots">${[1, 2, 3].map((i) => `<span class="d${i <= st ? ' on' : ''}${i === st ? ' cur' : ''}"></span>`).join('')}<span style="flex:1"></span><span class="mono tone-sub" style="font-size:11px">${st} / 3</span></div>`;
-    if (st === 1) {
+    const WSTEPS = wsteps();
+    const st = Math.min(L.step, WSTEPS.length);
+    const N = WSTEPS.length;
+    const kind = WSTEPS[st - 1];
+    let h = `<div class="welcome-wrap"><div class="welcome"><div class="w-dots">${WSTEPS.map((_, j) => j + 1).map((i) => `<span class="d${i <= st ? ' on' : ''}${i === st ? ' cur' : ''}"></span>`).join('')}<span style="flex:1"></span><span class="mono tone-sub" style="font-size:11px">${st} / ${N}</span></div>`;
+    const features = MAC ? [['touch', 'Touchpad, keyboard and media keys'], ['slides', !has('apps') ? 'Slides clicker and shortcuts' : has('power') ? 'Slides clicker, app switcher and power' : 'Slides clicker and app switcher']].concat(has('files') ? [['swap', 'Send files to the Mac']] : [], has('mic') ? [['mic', 'Use your phone or tablet as a microphone']] : [])
+      : [['touch', 'Touchpad, keyboard and context buttons'], ['slides', 'Slides clicker, app switcher and power'], ['swap', 'Send files both ways'], ['mic', 'Use your phone or tablet as a microphone']];
+    if (kind === 'intro') {
       h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">Control this computer from your phone or tablet</span><span class="sub" style="font-size:14px;line-height:1.55">Scan one code. The remote opens in the device's browser, so there's nothing to install on it.</span></div>
-        <div class="card rows" style="padding:4px 16px">${[['touch', 'Touchpad, keyboard and context buttons'], ['slides', 'Slides clicker, app switcher and power'], ['swap', 'Send files both ways'], ['mic', 'Use your phone or tablet as a microphone']].map(([i, t]) => `<div class="feature">${ic(i)}${t}</div>`).join('')}</div>
+        <div class="card rows" style="padding:4px 16px">${features.map(([i, t]) => `<div class="feature">${ic(i)}${t}</div>`).join('')}</div>
         <span class="sub" style="display:flex;align-items:center;gap:8px">${ic('lock')}Everything stays on your home network. No account.</span></div>`;
-    } else if (st === 2) {
-      const cert = !!L.wcert;
-      const list = cert ? ['Scan and tap Allow.', 'Settings › General › VPN & Device Management › Install.', `Settings › General › About › Certificate Trust Settings › turn on full trust for “${S.authorityName || ''}”.`]
+    } else if (kind === 'access') {
+      h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">Let ${esc(APP)} control this Mac</span><span class="sub" style="font-size:14px;line-height:1.55">macOS asks once. Without it, ${esc(APP)} can't move the pointer or type, and shows no code to scan.</span></div>
+        <div class="card pad" style="display:flex;flex-direction:column;gap:14px">${steps(['Click Open System Settings.', `Turn on ${APP} in the list.`, `If ${APP} isn't there, click + under the list and choose it.`])}
+          ${S.accessibility ? '' : `<span class="sub small">Already on? Select ${esc(APP)}, remove it with −, then add it again with +. macOS may ask for an administrator's password.</span>`}
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${S.accessibility ? `<span class="pill tone-green"><span class="dot"></span>Allowed</span>`
+            : `<button class="btn primary" style="height:34px" data-act="access">Open System Settings${ic('ext')}</button><button class="btn secondary" style="height:34px" data-act="revealApp">Show ${esc(APP)} in Finder</button>`}</div></div></div>`;
+    } else if (kind === 'scan' && L.getApp && IOS_APP) {
+      h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">Get the iPhone app</span><span class="sub" style="font-size:14px;line-height:1.55">${NOT_PAIRING}</span></div>
+        <div class="w-qr">${qrTile(IOS_QR, 156)}<div class="col" style="gap:10px">${steps(GET_STEPS)}</div></div>
+        <button class="btn ghost" style="align-self:flex-start;font-size:13px;font-weight:500" data-act="getApp">${ic('arrowL')}Back to the pairing code</button></div>`;
+    } else if (kind === 'scan' && noAccess()) {
+      h += needsAccess();
+    } else if (kind === 'scan') {
+      const cert = !!L.wcert, android = L.certTab === 'android';
+      const list = cert && android ? ['Scan the code. If the browser warns, tap Advanced › Proceed; the certificate downloads.', 'Settings › Security & privacy › More security settings › Encryption & credentials › Install a certificate › CA certificate.', `Tap Install anyway and pick “${S.caFile || ''}” from Downloads.`]
+        : cert ? ['Scan and tap Allow.', 'Settings › General › VPN & Device Management › Install.', `Settings › General › About › Certificate Trust Settings › turn on full trust for “${S.authorityName || ''}”.`]
         : ['Open the camera on your phone or tablet.', 'Point it at the code.', 'Tap the link that appears, then click Allow on this computer.'];
-      h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">${cert ? 'Install the certificate' : "Scan with the camera of your phone or tablet"}</span>
-          <span class="sub" style="font-size:14px;line-height:1.55">${cert ? 'Optional, once per device. It stops the browser warning about the connection. Android steps are on the Certificate page.' : "The remote opens in the device's browser. The device and the computer need to be on the same Wi-Fi."}</span></div>
-        <div class="w-qr">${qrTile(cert ? S.certQr : S.qr, 156, false, !cert)}<div class="col" style="gap:10px">${steps(list)}</div></div>
+      h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">${cert ? 'Install the certificate' : withApp() ? 'Scan with your phone or tablet' : "Scan with the camera of your phone or tablet"}</span>
+          <span class="sub" style="font-size:14px;line-height:1.55">${cert ? 'Once per device. It tells the phone or tablet to trust this computer, so the browser stops warning.' : `${withApp() ? '' : "The remote opens in the device's browser. "}The device and the computer need to be on the same Wi-Fi.`}</span></div>
+        <div class="w-qr">${qrTile(cert ? (android ? S.caQr : S.certQr) : S.qr, 156, false, !cert)}<div class="col" style="gap:10px">${cert ? seg([['ios', 'iPhone and iPad'], ['android', 'Android']], android ? 'android' : 'ios', 'certTab', 'Device type', 'sm') : ''}${cert || !withApp() ? steps(list) : `${scanHint('', getLink())}<span class="sub small">The first time, click Allow on this computer.</span>`}</div></div>
         ${S.connected > 0 ? `<span class="pill tone-green" style="align-self:flex-start"><span class="dot"></span>${plural(S.connected, 'device', 'devices')} connected</span>` : ''}
         ${S.status === 'public' ? `<div class="note" style="background:var(--amber-bg)">${ic('shieldAlert')}<span>This network is marked Public, so devices are blocked. Finish, then fix it on the Connect page.</span></div>` : ''}
-        <button class="btn ghost" style="align-self:flex-start;font-size:13px;font-weight:500" data-act="wcert">${ic(cert ? 'arrowL' : 'shieldCheck')}${cert ? 'Back to the pairing code' : 'Install certificate (optional)'}</button></div>`;
+        ${cert ? `<button class="btn ghost" style="align-self:flex-start;font-size:13px;font-weight:500" data-act="wcert">${ic('arrowL')}Back to the pairing code</button>` : warningCard()}</div>`;
+    } else if (kind === 'mic' && !MAC) {
+      const c = S.micChosen && S.micChosen.cable ? S.micChosen : null;
+      h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">Use your phone as a microphone?</span><span class="sub" style="font-size:14px;line-height:1.55">Call and recording apps on this PC can hear your phone or tablet through a virtual audio cable. Optional.</span></div>
+        <div class="card rows"><div class="row" style="padding:16px 0"><div class="row-text"><span class="row-label">${c ? esc(c.cable) : 'VB-CABLE'}</span><span class="row-sub">${c ? `In your call or recording app, choose <span class="strong">${esc(c.recording)}</span> as the microphone.` : `A free cable made by VB-Audio. ${esc(APP)} doesn't include or install it.`}</span></div>${c ? '<span class="pill tone-green"><span class="dot"></span>Installed</span>' : ''}</div>
+          ${c ? '' : `<div class="stack">${steps(CABLE_STEPS)}<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${cableButtons()}</div></div>`}</div>
+        ${c ? '' : `<div class="note" style="font-size:13px;padding:14px 16px">${ic('info')}<span>You can do this later in Settings › Microphone.</span></div>`}</div>`;
+    } else if (kind === 'mic') {
+      const ms = S.ownMic || 'missing';
+      const ctl = ms === 'busy' ? '<button class="btn secondary" style="height:34px" disabled>Working…</button>'
+        : ms === 'installed' ? '<span class="pill tone-green"><span class="dot"></span>Installed</span>'
+          : `<button class="btn primary" style="height:34px" data-act="micInstall">${ms === 'outdated' ? 'Update' : 'Install'}</button>`;
+      h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">Use your phone as a microphone?</span><span class="sub" style="font-size:14px;line-height:1.55">Tonttu Microphone lets call and recording apps on this Mac hear your phone or tablet. Optional.</span></div>
+        <div class="card rows"><div class="row" style="padding:16px 0"><div class="row-text"><span class="row-label">Tonttu Microphone</span><span class="row-sub">${ms === 'installed' ? 'In your call or recording app, choose <span class="strong">Tonttu Microphone</span> as the microphone.' : 'macOS asks for your Mac password, and the sound stops for a moment.'}</span></div>${ctl}</div></div>
+        ${ms === 'installed' ? '' : `<div class="note" style="font-size:13px;padding:14px 16px">${ic('info')}<span>You can install it later in Settings › Microphone.</span></div>`}</div>`;
+    } else if (MAC) {
+      h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">Open at login?</span><span class="sub" style="font-size:14px;line-height:1.55">${esc(APP)} waits in the menu bar, so your phone or tablet can connect any time.</span></div>
+        <div class="card rows"><div class="row" style="padding:16px 0"><div class="row-text"><span class="row-label">Open at login</span><span class="row-sub">You can change this later in Settings.</span></div>${toggle(S.startup, 'set', 'Open at login', 'startup')}</div>
+          ${S.updatesEnabled ? `<div class="row" style="padding:16px 0"><div class="row-text"><span class="row-label">Install updates automatically (recommended)</span><span class="row-sub">When no device is connected. Off: the app tells you instead.</span></div>${toggle(L.wAuto !== false, 'wAuto', 'Install updates automatically')}</div>` : ''}</div>
+        <div class="note" style="font-size:13px;padding:14px 16px">${ic('info')}<span>Closing this window keeps ${esc(APP)} running in the menu bar. Click its icon there to show the QR code again.</span></div></div>`;
     } else {
       h += `<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">Start with Windows?</span><span class="sub" style="font-size:14px;line-height:1.55">The app waits quietly in the tray, so your phone or tablet can connect any time.</span></div>
         <div class="card rows"><div class="row" style="padding:16px 0"><div class="row-text"><span class="row-label">Start with Windows</span><span class="row-sub">You can change this later in Settings.</span></div>${toggle(S.startup, 'set', 'Start with Windows', 'startup')}</div>
           ${S.updatesEnabled ? `<div class="row" style="padding:16px 0"><div class="row-text"><span class="row-label">Install updates automatically (recommended)</span><span class="row-sub">When no device is connected. Off: the app tells you instead.</span></div>${toggle(L.wAuto !== false, 'wAuto', 'Install updates automatically')}</div>` : ''}</div>
         <div class="note" style="font-size:13px;padding:14px 16px">${ic('info')}<span>Closing this window keeps the app running in the tray next to the clock. Click the tray icon to show the QR code again.</span></div></div>`;
     }
-    h += `<div style="flex:1"></div><div style="display:flex;align-items:center;gap:8px">${st > 1 ? '<button class="btn ghost lg" data-act="wPrev">Back</button>' : ''}<div style="flex:1"></div>
-      ${st === 2 ? '<button class="btn ghost lg" data-act="wSkip">Skip</button>' : ''}<button class="btn primary lg" data-act="wNext" data-autofocus="w${st}">${st === 3 ? 'Finish' : st === 1 ? 'Get started' : 'Next'}</button></div></div></div>`;
+    // The Mac has no installer to show the licence agreement, so the first step says it (Windows: the installer's licence page).
+    const terms = MAC && st === 1 && S.website ? `<span class="sub" style="font-size:12px">By continuing you accept the<button class="btn link" style="height:auto;font-size:12px;padding:0 0 0 4px" data-act="openUrl" data-arg="${esc(S.website)}/licence">licence agreement</button>.</span>` : '';
+    h += `<div style="flex:1"></div><div style="display:flex;align-items:center;gap:8px">${st > 1 ? '<button class="btn ghost lg" data-act="wPrev">Back</button>' : ''}${terms}<div style="flex:1"></div>
+      ${kind === 'scan' ? '<button class="btn ghost lg" data-act="wSkip">Skip</button>' : ''}<button class="btn primary lg" data-act="wNext" data-autofocus="w${st}">${st === N ? 'Finish' : st === 1 ? 'Get started' : 'Next'}</button></div></div></div>`;
     return h;
   }
   A.wNext = () => {
-    if (L.step === 3) { S.welcomeDone = true; call('welcomeDone', { autoUpdate: L.wAuto !== false }); go('connect'); return; }
+    const WSTEPS = wsteps();
+    if (L.step >= WSTEPS.length) { S.welcomeDone = true; call('welcomeDone', { autoUpdate: L.wAuto !== false }); go('connect'); return; }
+    // The first step says "By continuing you accept the licence agreement": the Mac keeps which version, and when.
+    if (MAC && L.step === 1 && S.website) call('licenceAccepted');
     L.step++; L.wcert = false; render();
   };
   A.wPrev = () => { L.step = Math.max(1, L.step - 1); render(); };
-  A.wSkip = () => { L.step = 3; render(); };
+  // Skip pairing: on to the settings step (the microphone, if any, still comes after it).
+  A.wSkip = () => { L.step = wsteps().indexOf('start') + 1; render(); };
   A.wcert = () => { L.wcert = !L.wcert; render(); };
   A.wAuto = () => { L.wAuto = L.wAuto === false; render(); };
 
+  // ---- A changed licence agreement, after an update ----
+  // Asked before anything else in the app window. The remote keeps working meanwhile: it may be the only way to click here.
+  function licence() {
+    return `<div class="welcome-wrap"><div class="welcome"><div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:8px"><span class="h-lg">The licence agreement has changed</span><span class="sub" style="font-size:14px;line-height:1.55">Please accept the new version to keep using ${esc(APP)}.</span></div>
+        <div class="card pad" style="display:flex;flex-direction:column;gap:12px"><span class="sec-label" style="padding:0">What changed</span>${LICENCE_CHANGES.map((t) => `<span class="sub2" style="line-height:1.55">${esc(t)}</span>`).join('')}
+          <button class="btn link" style="align-self:flex-start;height:auto;padding:0;font-size:13px" data-act="openUrl" data-arg="${esc(S.website)}/licence">Read the licence agreement</button></div>
+        <span class="sub small">If you don't accept, quit ${esc(APP)} and uninstall it. It asks again the next time it opens.</span></div>
+      <div style="flex:1"></div><div style="display:flex;align-items:center;gap:8px"><button class="btn ghost lg" data-act="licenceQuit">Quit ${esc(APP)}</button><div style="flex:1"></div>
+        <button class="btn primary lg" data-act="licenceYes">Accept</button></div></div></div>`;
+  }
+  A.licenceYes = async () => { await call('licenceAccepted'); go('connect'); };
+  A.licenceQuit = () => call('quit');
+
   // ======================= QR code window =======================
   function qrWindow() {
-    let h = `<div class="qrwin"><div class="page-head" style="gap:12px"><div class="row-text" style="gap:4px"><span class="h-win">Scan to connect</span><span class="sub">Open the camera on your phone or tablet and point it at the code.</span></div>${statusPill()}</div>`;
+    if (L.getApp && IOS_APP) {
+      return `<div class="qrwin"><div class="page-head" style="gap:12px"><div class="row-text" style="gap:4px"><span class="h-win">Get the iPhone app</span><span class="sub">${NOT_PAIRING}</span></div></div>
+        <div class="qr-card">${qrTile(IOS_QR, 200)}<div class="pc-line" style="margin-top:4px">${ic('download')}App Store</div></div>${steps(GET_STEPS)}<div style="flex:1"></div>
+        <button class="btn secondary" style="height:34px;align-self:flex-start" data-act="getApp">${ic('arrowL')}Back to the pairing code</button></div>`;
+    }
+    let h = `<div class="qrwin"><div class="page-head" style="gap:12px"><div class="row-text" style="gap:4px"><span class="h-win">${noAccess() ? 'Connect a device' : 'Scan to connect'}</span><span class="sub">${noAccess() ? 'One step first: macOS has to allow it.' : withApp() ? 'Use your phone or tablet.' : 'Open the camera on your phone or tablet and point it at the code.'}</span></div>${statusPill()}</div>`;
     const off = offlineOrError();
     if (off) return h + off + '</div>';
     const blocked = S.status === 'public';
-    const px = blocked ? 140 : L.renew ? 160 : 220;
+    const px = (blocked ? 140 : L.renew ? 160 : 220) - (withApp() && !blocked && !L.renew ? 30 : 0); // the window has one height; the text below is longer then
     h += publicBanner(true) + `<div class="qr-card">${qrTile(S.qr, px, blocked, true)}<div class="pc-line" style="margin-top:4px">${ic('computer')}${esc(S.pcName)}</div>
         <button class="addr-btn" data-act="copyLink" title="Copies the full link, with the pairing code">${esc(S.displayUrl || '')}<span class="copy${L.copied ? ' done' : ''}">${ic(L.copied ? 'check' : 'copy')}${L.copied ? 'Copied' : 'Copy'}</span></button></div>`;
-    if (!blocked) h += `<div style="display:flex;gap:10px;align-items:flex-start;padding:0 4px"><span class="tone-sub" style="display:flex">${ic('shieldCheck')}</span><span class="sub small">Without the certificate, the device's browser shows a security warning first. <button class="btn link" style="height:auto;padding:0;font-size:12px;color:var(--txt)" data-act="show" data-arg="certificate">Install certificate</button></span></div>`;
+    if (!blocked && withApp() && !L.renew) h += `<div style="padding:0 4px">${scanHint(`scan with the camera. The browser warns first, unless you <button class="btn link" ${small} data-act="show" data-arg="certificate">install the certificate</button>.`, getLink())}</div>`;
+    else if (!blocked && !withApp()) h += `<div style="display:flex;gap:10px;align-items:flex-start;padding:0 4px"><span class="tone-sub" style="display:flex">${ic('shieldCheck')}</span><span class="sub small">Without the certificate, the device's browser shows a security warning first. <button class="btn link" style="height:auto;padding:0;font-size:12px;color:var(--txt)" data-act="show" data-arg="certificate">Install certificate</button></span></div>`;
     h += '<div style="flex:1"></div>';
     h += L.renew ? renewCard() : `<div style="display:flex;align-items:center;gap:8px"><button class="btn ghost" style="height:34px;font-size:13px;font-weight:500" data-act="askRenew">${ic('refresh')}New code</button><div style="flex:1"></div>
-      <button class="btn secondary" style="height:34px;padding:0 14px" data-act="show" data-arg="settings">${ic('settings')}Open settings</button></div>`;
+      <button class="btn ghost" style="height:34px;font-size:13px;font-weight:500" data-act="show" data-arg="cant">${ic('help')}Can't connect?</button><button class="btn secondary" style="height:34px;padding:0 14px" data-act="show" data-arg="settings">${ic('settings')}Settings</button></div>`;
     return h + '</div>';
   }
 
