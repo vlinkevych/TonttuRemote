@@ -1,18 +1,18 @@
 {
   "v": 1,
-  "issued": "2026-12-13T20:08:10Z",
+  "issued": "2026-12-13T20:25:49Z",
   "movedTo": null,
   "channels": {
     "beta": {
-      "version": "1.0.0-beta.1",
+      "version": "1.0.0-beta.2",
       "published": "2026-12-13",
-      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.1/Tonttu-1.0.0-beta.1.dmg",
-      "size": 10444036,
-      "sha256": "21bc012fce2e847b65ba050cfc53a4aee2a94893e39f1c5a3f61e706a11b4ead",
+      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.2/Tonttu-1.0.0-beta.2.dmg",
+      "size": 10453887,
+      "sha256": "4ff90b62932ddd208a963df6bb64a6b3a47807111ca9fae73ed876b27285ad32",
       "critical": false,
       "rolloutPercent": 100,
-      "notes": "The first beta of Tonttu for Mac: control your Mac from the browser on your phone or tablet. Nothing to install on the phone.\n\nWhat works\n- Touchpad with smooth scrolling, keyboard with the text around the cursor, and media keys.\n- App switcher, the Mac's volume, sleep, restart and shut down.\n- Copy and paste between the phone and the Mac, text and pictures.\n- Files both ways: send photos and files to the Mac, or select files in Finder and download them on the phone.\n- Slides clicker.\n- Your phone as the Mac's microphone, with Tonttu Microphone. Install it in the welcome or in Settings \u203a Microphone.\n\nGood to know\n- macOS asks for your permission to let Tonttu control the Mac. The QR code appears once you allow it.\n- The phone's browser warns about the connection the first time. The certificate comes from your own Mac, so you can continue, or install the certificate to stop the warning.\n- The remote works over your own network, without the internet. Tonttu goes online only to look for updates and to send feedback you write.\n- Tonttu updates itself when no device is connected. You can switch to \"Notify me\" or \"Off\" in Settings.\n- On the lock screen and the login window, the phone can't type or click.\n\nNeeds macOS 14 or later, on Apple silicon or Intel.",
-      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.1"
+      "notes": "- Only one Tonttu runs at a time. Opening it again shows the one that is already running.\n- If Tonttu was opened from the disk image, the copy in Applications takes over.\n- About shows the build number.",
+      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.2"
     }
   }
 }
