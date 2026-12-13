@@ -1,20 +1,20 @@
 {
     "v":  1,
-    "issued":  "2026-11-10T21:09:45Z",
-    "expires":  "2027-02-08T21:09:45Z",
+    "issued":  "2026-12-13T20:39:50Z",
+    "expires":  "2027-03-13T20:39:50Z",
     "movedTo":  null,
     "channels":  {
                      "beta":  {
-                                  "version":  "1.0.1-beta.4",
-                                  "published":  "2026-11-10",
-                                  "url":  "https://github.com/vlinkevych/TonttuRemote/releases/download/v1.0.1-beta.4/TonttuSetup-1.0.1-beta.4.exe",
-                                  "size":  58670522,
-                                  "sha256":  "9e430702b2732a60f9adbf64b079f7006490729ddca34cf197f9e39b02a248f8",
+                                  "version":  "1.0.1-beta.5",
+                                  "published":  "2026-12-13",
+                                  "url":  "https://github.com/vlinkevych/TonttuRemote/releases/download/v1.0.1-beta.5/TonttuSetup-1.0.1-beta.5.exe",
+                                  "size":  60619020,
+                                  "sha256":  "730748e83152d71da57de47eaf18ca28ca48ca2d02edb88e36e711ba75e260ba",
                                   "critical":  false,
                                   "criticalBelow":  null,
                                   "rolloutPercent":  100,
-                                  "notes":  "Beta 4: send videos and other big files from the phone, and media controls for Media Player.\n\nFixed\n- Sending a video or any file over 25 MB from the phone failed. Files of any size now go through, with a real progress bar in the phone\u0027s Recent list.\n- Media Player (the app that comes with Windows 11) got no media buttons on the phone. They show now.\n- The phone\u0027s Play button now turns into Pause while something is playing, and back.\n- Home-screen app on iPhone: with the keyboard up, the touchpad could shrink to nothing and leave empty space above the keyboard.\n\nChanged\n- Settings › Administrator access is shorter.\n\nGood to know\n- Still a beta without code signing: Windows shows \"Windows protected your PC\" (More info › Run anyway) and then asks for permission (Yes).\n- Everything stays on your home network.\n\nRequires Windows 10 (version 2004 or later) or Windows 11, 64-bit.",
-                                  "notesUrl":  "https://github.com/vlinkevych/TonttuRemote/releases/tag/v1.0.1-beta.4"
+                                  "notes":  "Beta 5: switch between computers from the phone, passwords stay hidden, and an easier typing row.\n\nNew\n- More than one computer with Tonttu? Switch between them from the list on the phone.\n- When you type into a password field on the PC, the phone shows dots. Tap the eye to see the text.\n- The typing row has its own button to hide the keyboard, and Enter is inside the field.\n- The phone says what to do while it waits for you to allow it on the PC.\n- The phone remembers its remote settings for each PC, also in a new browser session.\n- \"Can\u0027t connect?\" help in the QR code window.\n- Step-by-step help for setting up the phone as a microphone.\n- The phone\u0027s Settings show which version the PC runs.\n\nFixed\n- The Lock button could type an \"L\" instead of locking the PC.\n- The microphone starts on the first tap.\n- After a restart or an update, Tonttu keeps its address, so phones find it again.\n- On a locked PC, the phone now says to unlock it with the PC\u0027s own keyboard and mouse.\n- A phone that is no longer paired says so instead of trying to connect forever.\n\nGood to know\n- The licence agreement and privacy policy were updated on 13 December 2026. Both are on tontturemote.app.\n- Tonttu now announces itself on your home network, so apps on it can find your PC. Nothing leaves your network.\n- If the PC lacks Microsoft\u0027s WebView2, which Tonttu\u0027s windows need, the setup offers to download it.\n- Still a beta without code signing: Windows shows \"Windows protected your PC\" (More info › Run anyway) and then asks for permission (Yes).\n\nRequires Windows 10 (version 2004 or later) or Windows 11, 64-bit.",
+                                  "notesUrl":  "https://github.com/vlinkevych/TonttuRemote/releases/tag/v1.0.1-beta.5"
                               }
                  }
 }
