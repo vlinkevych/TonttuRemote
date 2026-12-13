@@ -106,6 +106,8 @@
   var path = location.pathname.replace(/\/$/, '');
   var about = /^\/(mac|install\/mac|light)$/.test(path) ? 'mac' : /^(|\/install)$/.test(path) ? 'windows' : '';
   if (about) document.querySelectorAll('a[href="/download"]').forEach(function (a) { a.setAttribute('href', '/download?os=' + about); });
+  // The logo keeps to the same computer's page ("/" alone opens the Mac's on a Mac, see page.html).
+  if (about) document.querySelectorAll('a.brand').forEach(function (a) { a.setAttribute('href', about === 'mac' ? '/mac' : '/#top'); });
   if (path === '/download') {
     var asked = (/[?&]os=(mac|windows)\b/.exec(location.search) || [])[1] || (isMac ? 'mac' : 'windows');
     var pick = document.getElementById(asked === 'mac' ? 'os-mac' : 'os-win');

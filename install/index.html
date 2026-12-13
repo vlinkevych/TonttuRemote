@@ -14,11 +14,15 @@
 <meta property="og:url" content="https://tontturemote.app/install">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tontturemote.app/assets/img/win-window-light.webp">
+<script>
+// The address alone is the Windows page; on a Mac it opens the Mac's. Links that mean Windows say /#top, and any #part stays.
+if (location.pathname === '/' && !location.hash && /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) location.replace('/mac' + location.search);
+</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/favicon.png">
-<link rel="stylesheet" href="/desktop/fonts.css">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/desktop/fonts.css?v=20842370aa">
+<link rel="stylesheet" href="/assets/site.css?v=1a9a7256d0">
 </head>
 <body>
 <header class="site-header">
@@ -191,12 +195,12 @@
       <a class="brand" href="/"><span class="logo"><i></i></span><b>Tonttu</b></a>
       <p>Free for Windows 10 (2004+) and 11, 64-bit, and macOS 14 or later.<br>Made by one person in Cyprus. © 2026</p>
     </div>
-    <div><h4>Product</h4><ul><li><a href="/#features">Features</a></li><li><a href="/#files">File transfer</a></li><li><a href="/#how">How it works</a></li><li><a href="/">For Windows</a></li><li><a href="/mac">For Mac</a></li><li><a href="/#faq">FAQ</a></li><li><a href="https://github.com/vlinkevych/TonttuRemote/releases" data-umami-event="releases-link">Releases</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="/#features">Features</a></li><li><a href="/#files">File transfer</a></li><li><a href="/#how">How it works</a></li><li><a href="/#top">For Windows</a></li><li><a href="/mac">For Mac</a></li><li><a href="/#faq">FAQ</a></li><li><a href="https://github.com/vlinkevych/TonttuRemote/releases" data-umami-event="releases-link">Releases</a></li></ul></div>
     <div><h4>Support</h4><ul><li><a href="/install">Installation guide</a></li><li><a href="/install/mac">Installing on a Mac</a></li><li><a href="/help" data-umami-event="help-link" data-umami-event-place="footer">Help</a></li><li><a href="/contact">Contact</a></li><li><a href="https://github.com/vlinkevych/TonttuRemote/blob/main/SECURITY.md">Security policy</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/privacy/website">Website privacy</a></li><li><a href="/licence">Licence agreement</a></li></ul></div>
   </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v=8b2c89a245" defer></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="32d2120d-4cc9-4973-89ec-30688e7f0bb3" data-domains="tontturemote.app"></script>
 
 </body>

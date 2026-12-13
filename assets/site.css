@@ -155,7 +155,7 @@ button { font: inherit; color: inherit; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; align-items: center; }
 .cta-note { display: none; font-size: 14px; color: var(--muted); }
 .visitor-other .cta-note { display: block; }
-/* Under the buttons: the other system's page. Phones get it in .cta-note. */
+/* Under the buttons: the other system's page. Not on phones, where the switch above the headline is close by. */
 .also-line { font-size: 14px; color: var(--muted); }
 .guide-main > .also-line { margin-bottom: 12px; }
 .visitor-other .hero-text .also-line { display: none; }
