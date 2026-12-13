@@ -108,6 +108,11 @@
   if (about) document.querySelectorAll('a[href="/download"]').forEach(function (a) { a.setAttribute('href', '/download?os=' + about); });
   // The logo keeps to the same computer's page ("/" alone opens the Mac's on a Mac, see page.html).
   if (about) document.querySelectorAll('a.brand').forEach(function (a) { a.setAttribute('href', about === 'mac' ? '/mac' : '/#top'); });
+  // On the Mac's pages the menu's "Features", "File transfer", "How it works" and "FAQ" mean the Mac page's own sections.
+  if (about === 'mac') document.querySelectorAll('.site-header a[href^="/#"], .site-footer a[href^="/#"]').forEach(function (a) {
+    var h = a.getAttribute('href').slice(1);
+    if (h !== '#top') a.setAttribute('href', '/mac' + h);
+  });
   if (path === '/download') {
     var asked = (/[?&]os=(mac|windows)\b/.exec(location.search) || [])[1] || (isMac ? 'mac' : 'windows');
     var pick = document.getElementById(asked === 'mac' ? 'os-mac' : 'os-win');

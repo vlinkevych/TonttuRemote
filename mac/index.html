@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#F3F3EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1B1E" media="(prefers-color-scheme: dark)">
 <title>Control Your Mac from Your iPhone or Android Phone | Tonttu</title>
-<meta name="description" content="Turn your iPhone, iPad or Android phone into a free wireless touchpad and keyboard for your Mac. Media, apps, files both ways and your phone as a microphone. macOS 14 or later.">
+<meta name="description" content="Use your iPhone, iPad or Android phone as a wireless trackpad, keyboard and media remote for your Mac, and send files both ways. Free, no phone app needed.">
 <link rel="canonical" href="https://tontturemote.app/mac">
 <meta property="og:title" content="Control Your Mac from Your iPhone or Android Phone | Tonttu">
-<meta property="og:description" content="Turn your iPhone, iPad or Android phone into a free wireless touchpad and keyboard for your Mac. Media, apps, files both ways and your phone as a microphone. macOS 14 or later.">
+<meta property="og:description" content="Use your iPhone, iPad or Android phone as a wireless trackpad, keyboard and media remote for your Mac, and send files both ways. Free, no phone app needed.">
 <meta property="og:url" content="https://tontturemote.app/mac">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tontturemote.app/assets/img/win-window-light.webp">
@@ -22,7 +22,7 @@ if (location.pathname === '/' && !location.hash && /Macintosh/.test(navigator.us
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="stylesheet" href="/desktop/fonts.css?v=20842370aa">
-<link rel="stylesheet" href="/assets/site.css?v=1a9a7256d0">
+<link rel="stylesheet" href="/assets/site.css?v=5d53f43b2c">
 </head>
 <body>
 <header class="site-header">
@@ -45,8 +45,8 @@ if (location.pathname === '/' && !location.hash && /Macintosh/.test(navigator.us
   <div class="hero-text">
     <nav class="os-switch" aria-label="Your computer"><span>Your computer</span><a href="/#top" data-umami-event="os-switch" data-umami-event-to="windows">Windows PC</a><a class="on" aria-current="page" href="/mac">Mac</a></nav>
     <h1 class="h-display">Control your Mac from your phone.</h1>
-    <p class="sub">Touchpad, keyboard, files and more.</p>
-    <p class="lead">Turn your iPhone, iPad or Android phone or tablet into a wireless touchpad and keyboard for your Mac. Switch apps, control media and volume, send files both ways and use your phone as the Mac’s microphone.</p>
+    <p class="sub">Trackpad, keyboard, files and more, over Wi-Fi.</p>
+    <p class="lead">Use your iPhone, iPad or Android phone or tablet as a wireless trackpad and keyboard for your Mac. Switch apps, play and pause from the couch, move files in both directions and speak into your phone as the Mac’s microphone.</p>
     <p class="strong">Free to use. No ads. No account. No mobile app installation required.</p>
     <div class="cta-row">
       <a class="btn primary" href="https://github.com/vlinkevych/TonttuRemote/releases" data-dl-link data-dl="mac" data-dl-main data-umami-event="download" data-umami-event-place="mac-hero">Download for Mac <span class="arrow">↓</span></a>
@@ -62,26 +62,192 @@ if (location.pathname === '/' && !location.hash && /Macintosh/.test(navigator.us
       <source srcset="/assets/img/mac-window-dark.webp" media="(prefers-color-scheme: dark)">
       <img src="/assets/img/mac-window-light.webp" width="1400" height="964" alt="Tonttu on a Mac: the Connect page with the QR code and a connected iPhone" fetchpriority="high">
     </picture>
-    <div class="phone"><img src="/assets/img/phone-mac.webp" width="720" height="1565" alt="The remote on an iPhone, connected to a Mac"></div>
+    <div class="phone"><img src="/assets/img/mac-phone-finder.webp" width="720" height="1565" alt="iPhone used as a trackpad for a Mac, with Finder buttons under the touchpad"></div>
     <span class="pill"><span class="dot"></span>Connected over Wi-Fi</span>
   </div>
+</section>
+
+<section class="cards wrap">
+  <a class="card" href="#mouse">
+    <div class="text">
+      <span class="eyebrow">Phone as trackpad and keyboard</span>
+      <h2>Use your iPhone or Android phone as a trackpad for your Mac.</h2>
+      <p class="muted">Move the pointer, click, scroll and type from wherever you sit. Handy for a Mac mini under the TV or a MacBook on a big screen.</p>
+      <span class="link">Trackpad and keyboard →</span>
+    </div>
+    <div class="shot"><img src="/assets/img/mac-phone-touchpad.webp" width="720" height="1565" alt="The remote’s touchpad on an iPhone, connected to a Mac mini" loading="lazy"></div>
+  </a>
+  <a class="card" href="#files">
+    <div class="text">
+      <span class="eyebrow">File transfer</span>
+      <h2>Move files between your Mac and iPhone, iPad or Android.</h2>
+      <p class="muted">Pick files in Finder and save them to your phone, or send photos and videos from your phone to the Mac. No cable and no cloud, on Android too.</p>
+      <span class="link">How it works with Finder →</span>
+    </div>
+    <div class="shot"><img src="/assets/img/mac-phone-download.webp" width="720" height="1565" alt="Saving a folder from the Mac to the iPhone" loading="lazy"></div>
+  </a>
 </section>
 
 <section class="section" id="features">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">What works on a Mac</span>
-      <h2 class="h-section">Everything the remote does, the Mac way.</h2>
+      <span class="eyebrow">Features</span>
+      <h2 class="h-section">A full remote control for your Mac, in your phone’s browser.</h2>
     </div>
-    <div class="privacy">
-      <div><h3>Touchpad and keyboard</h3><p>Drag, tap and scroll with momentum. Type with your phone’s keyboard; shortcuts use ⌘ the way a Mac expects.</p></div>
-      <div><h3>Media and volume</h3><p>Play, pause, skip and change the Mac’s volume from the phone.</p></div>
-      <div><h3>Apps</h3><p>Switch between running apps, as with ⌘-Tab, from the phone.</p></div>
-      <div><h3>Clipboard both ways</h3><p>Copy on the phone, paste on the Mac, and the other way round.</p></div>
-      <div><h3>Files both ways</h3><p>Send photos and files to the Mac. Select files in Finder and download them to the phone; folders arrive as one zip.</p></div>
-      <div><h3>Your phone as a microphone</h3><p>Call and recording apps on the Mac hear your phone through Tonttu Microphone, which you can install from Tonttu’s Settings.</p></div>
-      <div><h3>Sleep, restart, shut down</h3><p>From the phone, with a confirmation first.</p></div>
-      <div><h3>Lives in the menu bar</h3><p>Tonttu waits there, so your phone can connect any time. Updates install themselves when no phone is connected.</p></div>
+
+    <div class="feature" id="mouse">
+      <div class="text">
+        <span class="num">01</span>
+        <h3>Wireless trackpad and keyboard</h3>
+        <p class="lead">Your phone’s screen becomes a trackpad for the Mac, and its keyboard types on the Mac.</p>
+        <ul>
+          <li>Drag to move the pointer, tap to click.</li>
+          <li>Scroll with two fingers, with the momentum you know from a Mac.</li>
+          <li>Right-click with a two-finger tap.</li>
+          <li>Type in any language your phone’s keyboard knows.</li>
+          <li>Buttons for copy, paste, undo, Cmd-Tab, screenshot and Force Quit.</li>
+        </ul>
+        <p class="note">Esc, Tab, the arrow keys and F1 to F12 are there too. Good for when the Mac’s own keyboard is across the room, or its battery is empty.</p>
+      </div>
+      <div class="panel">
+        <div class="shot md up"><img src="/assets/img/mac-phone-touchpad.webp" width="720" height="1565" alt="The touchpad: drag to move the Mac’s pointer, tap to click, two fingers to scroll" loading="lazy"></div>
+        <div class="shot md"><img src="/assets/img/mac-phone-keyboard.webp" width="720" height="1565" alt="Typing on the Mac with the iPhone’s keyboard" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="feature flip" id="controls">
+      <div class="text">
+        <span class="num">02</span>
+        <h3>Buttons that follow what you’re doing</h3>
+        <p class="lead">The row under the touchpad changes with the app in front on your Mac.</p>
+        <ul>
+          <li>Safari, Chrome and other browsers: back, forward, reload, new tab.</li>
+          <li>YouTube in a browser: play, pause, skip 10 seconds, full screen.</li>
+          <li>Music, TV, Podcasts, Spotify and VLC: play, pause, next, previous.</li>
+          <li>Finder: go back or up, copy, paste, rename, download to the phone.</li>
+        </ul>
+        <p class="note">The Mac’s volume is always one tap away, so your phone works as a media remote for a Mac connected to the TV.</p>
+      </div>
+      <div class="panel">
+        <div class="shot sm up"><img src="/assets/img/mac-phone-browser.webp" width="720" height="1565" alt="Browser buttons on the phone: back, forward, reload, new tab" loading="lazy"></div>
+        <div class="shot sm"><img src="/assets/img/mac-phone-media.webp" width="720" height="1565" alt="Video buttons on the phone while a video plays on the Mac" loading="lazy"></div>
+        <div class="shot sm up"><img src="/assets/img/mac-phone-finder.webp" width="720" height="1565" alt="Finder buttons on the phone: back, up, copy, paste, rename, download" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="feature" id="files" style="display:block">
+      <div class="files-head">
+        <div class="text">
+          <span class="num">03</span>
+          <h3>Wireless file transfer, both ways</h3>
+          <p class="lead">From Mac to iPhone or Android, and from your phone back to the Mac.</p>
+          <p class="tagline">Select in Finder. Save on your phone.</p>
+        </div>
+        <div>
+          <span class="eyebrow">Mac → phone</span>
+          <ul class="steps" style="margin-top:12px">
+            <li>Open a Finder window, from the phone if you like.</li>
+            <li>Select one file, several, or a whole folder.</li>
+            <li>Tap Download on the phone.</li>
+            <li>The files are saved to your phone’s Downloads.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="files-demo">
+        <div class="explorer finder" role="img" aria-label="A Finder window on the Mac with a folder selected">
+          <div class="body">
+            <div class="side"><span class="lights"><i></i><i></i><i></i></span><em>Favourites</em><span>Applications</span><span>Desktop</span><span>Documents</span><span class="on">Downloads</span><span>Pictures</span><em>Locations</em><span>Mac mini</span></div>
+            <div class="pane">
+              <div class="bar"><span class="nav">‹ ›</span><b>Downloads</b><span class="search">Search</span></div>
+              <table>
+                <thead><tr><th>Name</th><th>Date Modified</th><th>Size</th><th>Kind</th></tr></thead>
+                <tbody>
+                <tr class="sel"><td class="name"><span class="ic folder"></span>Holiday 2026</td><td>28 Oct 2026 at 18:04</td><td class="size">--</td><td>Folder</td></tr>
+                <tr><td class="name"><span class="ic pdf"></span>Boarding pass.pdf</td><td>21 Oct 2026 at 09:12</td><td class="size">840 KB</td><td>PDF document</td></tr>
+                <tr><td class="name"><span class="ic png"></span>Garden plan.png</td><td>19 Oct 2026 at 14:30</td><td class="size">1.4 MB</td><td>PNG image</td></tr>
+                <tr><td class="name"><span class="ic mov"></span>Kids on the beach.mov</td><td>17 Oct 2026 at 11:47</td><td class="size">96 MB</td><td>Movie</td></tr>
+                <tr><td class="name"><span class="ic "></span>Packing list.txt</td><td>12 Oct 2026 at 08:05</td><td class="size">4 KB</td><td>Plain text</td></tr>
+                <tr><td class="name"><span class="ic pdf"></span>Rental contract.pdf</td><td>2 Oct 2026 at 16:21</td><td class="size">2.1 MB</td><td>PDF document</td></tr>
+                </tbody>
+              </table>
+              <div class="status">1 of 6 selected</div>
+            </div>
+          </div>
+        </div>
+        <div class="shot"><img src="/assets/img/mac-phone-finder-tap.webp" width="720" height="1565" alt="The phone shows Finder buttons; a tap on Download starts the transfer" loading="lazy"></div>
+      </div>
+      <p class="caption">A folder, or several files, arrive as one zip file that opens with a tap. <span class="provisional" style="margin-left:8px">Finder: illustration</span></p>
+      <div class="send-row">
+        <div class="shot"><img src="/assets/img/mac-phone-send.webp" width="720" height="1565" alt="Send to Mac on the phone: photos and videos, files, or the clipboard" loading="lazy"></div>
+        <div class="text">
+          <span class="eyebrow">Phone → Mac</span>
+          <h4>Send photos, videos and files to your Mac</h4>
+          <p class="muted">Pick as many as you like at once. It works the same from an iPhone, an iPad and an Android phone.</p>
+          <ul class="steps">
+            <li>Tap Send file, then Photos &amp; videos or Files.</li>
+            <li>They land in Downloads › Tonttu Received, or a folder you choose in Tonttu’s Settings.</li>
+            <li>Copied text and pictures travel too: copy on one, paste on the other.</li>
+          </ul>
+        </div>
+        <div class="dialog explorer finder small" role="img" aria-label="The received files in a Finder window on the Mac">
+          <div class="bar"><span class="lights"><i></i><i></i><i></i></span><b>Tonttu Received</b></div>
+          <table><tbody>
+            <tr class="sel"><td class="name"><span class="ic png"></span>IMG_4127.jpg</td><td class="size">2.8 MB</td></tr>
+            <tr><td class="name"><span class="ic png"></span>IMG_4128.jpg</td><td class="size">3.1 MB</td></tr>
+            <tr><td class="name"><span class="ic mov"></span>IMG_4131.mov</td><td class="size">48 MB</td></tr>
+            <tr><td class="name"><span class="ic pdf"></span>Ticket.pdf</td><td class="size">310 KB</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+      <p class="wide-note">Android to Mac, Mac to iPhone, iPad to Mac: everything goes straight over your own Wi-Fi, with no account and no upload to a server.</p>
+    </div>
+
+    <div class="feature flip" id="apps">
+      <div class="text">
+        <span class="num">04</span>
+        <h3>Open and switch Mac apps</h3>
+        <p class="lead">Like ⌘-Tab and the Dock, on your phone.</p>
+        <ul>
+          <li>See which apps are running, and which one is in front.</li>
+          <li>Bring an app forward, or pick one of its windows.</li>
+          <li>Open other apps without walking over to the Mac.</li>
+        </ul>
+        <p class="note">You can also put the Mac to sleep, restart it or shut it down from the phone. Tonttu asks you to confirm first.</p>
+      </div>
+      <div class="panel">
+        <div class="shot lg"><img src="/assets/img/mac-phone-apps.webp" width="720" height="1565" alt="Apps on the Mac: Finder, Safari, Messages and more, with a dot under the running ones" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="row-feature" id="mic">
+      <div class="text">
+        <span class="num">05</span>
+        <div>
+          <h3>Use your phone as a microphone for your Mac</h3>
+          <p class="muted">A Mac mini, Mac Studio or Mac Pro has no microphone of its own. Your iPhone or Android phone can be one: choose Tonttu Microphone in your call or recording app. It’s free and installs from Tonttu’s Settings.</p>
+        </div>
+      </div>
+      <div class="mic-shots"><img src="/assets/img/mac-phone-mic-head.webp" width="720" height="104" alt="The phone’s header while the microphone is on: a live level next to the Mac’s name" loading="lazy"><img src="/assets/img/mac-phone-mic-bar.webp" width="720" height="122" alt="The button bar with the Mic button on" loading="lazy"></div>
+    </div>
+
+    <div class="compat" id="devices">
+      <div class="text">
+        <span class="eyebrow">06 · iPhone, iPad and Android</span>
+        <h3>Works with the phone or tablet you have</h3>
+        <div class="chips"><span>iPhone</span><span>iPad</span><span>Android phones</span><span>Android tablets</span></div>
+        <p class="muted">The remote opens in Safari, Chrome or another browser, so there’s nothing to install on the phone. An iPad held sideways shows the trackpad, function keys, shortcuts and arrows all at once.</p>
+      </div>
+      <div class="shot ipad"><img src="/assets/img/mac-ipad-landscape.webp" width="1512" height="1002" alt="The remote on an iPad in landscape: touchpad and Finder buttons on the left, function keys, Mac shortcuts and arrows on the right" loading="lazy"></div>
+    </div>
+
+    <div class="compat" id="menubar">
+      <div class="text">
+        <span class="eyebrow">On the Mac</span>
+        <h3>Waits quietly in the menu bar</h3>
+        <div class="chips"><span>macOS 14 or later</span><span>Apple silicon</span><span>Intel</span></div>
+        <p class="muted">Tonttu stays in the menu bar, so your phone can connect any time the Mac is awake. Updates install themselves when no phone is connected.</p>
+      </div>
+      <div class="shot ipad"><picture><source srcset="/assets/img/mac-window-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/img/mac-window-light.webp" width="1400" height="964" alt="Tonttu’s window on a Mac: the Connect page with the QR code" loading="lazy"></picture></div>
     </div>
   </div>
 </section>
@@ -90,10 +256,10 @@ if (location.pathname === '/' && !location.hash && /Macintosh/.test(navigator.us
   <div class="wrap">
     <div class="section-head row">
       <div>
-        <span class="eyebrow">Getting started</span>
-        <h2 class="h-section" style="margin-top:12px">Install, allow, scan.</h2>
+        <span class="eyebrow">How it works</span>
+        <h2 class="h-section" style="margin-top:12px">How to control your Mac from your phone</h2>
       </div>
-      <div class="aside"><a class="link" href="/install/mac" data-umami-event="install-guide" data-umami-event-place="mac-how">Full installation guide →</a></div>
+      <div class="aside"><span>Install, allow, scan: about a minute.</span><a class="link" href="/install/mac" data-umami-event="install-guide" data-umami-event-place="mac-how">Full installation guide →</a></div>
     </div>
     <div class="how">
       <div class="step">
@@ -105,30 +271,66 @@ if (location.pathname === '/' && !location.hash && /Macintosh/.test(navigator.us
         <div class="step-text"><span class="num">02</span><div><h3>Scan the code.</h3><p>Point your phone’s camera at the code. The phone needs to be on the same Wi-Fi as the Mac.</p></div></div>
       </div>
       <div class="step">
-        <div class="frame"><img class="phone" src="/assets/img/phone-mac.webp" width="720" height="1565" alt="The remote open on the phone" loading="lazy"></div>
+        <div class="frame"><img class="phone" src="/assets/img/mac-phone-browser.webp" width="720" height="1565" alt="The remote open on the phone" loading="lazy"></div>
         <div class="step-text"><span class="num">03</span><div><h3>Start controlling your Mac.</h3><p>The remote opens in your phone’s browser. Click Allow on the Mac the first time.</p></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="faq">
+<section class="section" id="privacy">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">FAQ</span><h2 class="h-section" style="margin-top:12px">Questions about the Mac</h2></div>
+    <div class="section-head">
+      <span class="eyebrow">Privacy and security</span>
+      <h2 class="h-section">Between your phone and your Mac. Nobody else.</h2>
+    </div>
+    <div class="privacy">
+      <div><h3>Only on your Wi-Fi</h3><p>Your phone talks to the Mac directly, with no server in between.</p></div>
+      <div><h3>You let each device in</h3><p>A new phone waits until you click Allow on the Mac.</p></div>
+      <div><h3>Encrypted</h3><p>HTTPS, with a certificate made on your Mac.</p></div>
+      <div><h3>Off while locked</h3><p>When the Mac is locked, the trackpad and keyboard do nothing.</p></div>
+    </div>
+    <div class="setup-row">
+      <div>
+        <h2>Setting it up for the first time?</h2>
+        <p>macOS asks for permission once, and your phone’s browser shows a one-time warning. The guide shows both, with pictures.</p>
+      </div>
+      <a class="btn secondary" href="/install/mac" data-umami-event="install-guide" data-umami-event-place="mac-setup">How to install on a Mac →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" style="border-top:0;padding-top:24px">
+  <div class="wrap">
+    <div class="section-head row">
+      <div><span class="eyebrow">FAQ</span><h2 class="h-section" style="margin-top:12px">Questions about controlling a Mac</h2></div>
+      <a class="link" href="/help" data-umami-event="help-link" data-umami-event-place="mac-faq">More in Help →</a>
+    </div>
     <div class="faq">
+      <details><summary><h3>Can I use my iPhone as a trackpad for my Mac?</h3></summary><p class="answer">Yes. Install Tonttu on the Mac and scan its QR code with the iPhone. The iPhone’s screen then works as a trackpad: drag to move the pointer, tap to click, two fingers to scroll or right-click.</p></details>
+      <details><summary><h3>Can I control my Mac from an Android phone?</h3></summary><p class="answer">Yes. The remote opens in Chrome on Android phones and tablets, with the same trackpad, keyboard, media buttons and file transfer as on an iPhone.</p></details>
       <details><summary><h3>Which Macs does Tonttu work on?</h3></summary><p class="answer">macOS 14 (Sonoma) or later, on Apple silicon and Intel Macs.</p></details>
-      <details><summary><h3>Does Tonttu work with a Windows PC?</h3></summary><p class="answer">Yes. Tonttu is also for Windows 10 and 11. See <a href="/#top">Tonttu for Windows</a>. One phone can control both: install Tonttu on each computer and scan each one’s code.</p></details>
+      <details><summary><h3>Can I use my iPad as a keyboard and trackpad for my Mac?</h3></summary><p class="answer">Yes. In landscape the iPad shows the trackpad and the keys next to each other. It works over Wi-Fi in Safari, and the iPad doesn’t have to use the same Apple Account as the Mac.</p></details>
+      <details><summary><h3>How do I transfer files from an Android phone to a Mac?</h3></summary><p class="answer">Open the remote on the phone, tap Send file and pick photos, videos or files. They are saved in Downloads › Tonttu Received on the Mac. No cable and no extra app on the phone.</p></details>
+      <details><summary><h3>How do I get files from my Mac to my iPhone without a cable?</h3></summary><p class="answer">Select them in Finder, then tap Download on the iPhone. They are saved to Files › Downloads. Folders and several files come as one zip file.</p></details>
+      <details><summary><h3>Can I copy on my phone and paste on my Mac?</h3></summary><p class="answer">Yes, both ways. Send the phone’s clipboard to the Mac, or bring what you copied on the Mac over to the phone.</p></details>
+      <details><summary><h3>Can my phone change slides in Keynote or PowerPoint?</h3></summary><p class="answer">Yes. The remote’s arrow keys go to the next or previous slide while the slideshow is in front on the Mac.</p></details>
       <details><summary><h3>Why does Tonttu need permission to control the Mac?</h3></summary><p class="answer">macOS lets an app move the pointer and press keys only with this permission. Without it, your phone connects but nothing on the Mac moves. You turn it on once in System Settings › Privacy &amp; Security › Device Control and Data Access (Accessibility on older versions of macOS).</p></details>
       <details><summary><h3>Can someone use it while my Mac is locked?</h3></summary><p class="answer">No. While the Mac is locked or at the login window, Tonttu ignores the touchpad and keyboard. Only devices you allowed can connect at all.</p></details>
       <details><summary><h3>How does the phone become the Mac’s microphone?</h3></summary><p class="answer">Install Tonttu Microphone from Tonttu’s Settings › Microphone; macOS asks for your password. Then tap the microphone button in the remote and choose Tonttu Microphone in your call or recording app. An iPhone signed in to the same Apple Account can also be the Mac’s microphone through Apple’s own Continuity, without Tonttu.</p></details>
       <details><summary><h3>Does it need the internet?</h3></summary><p class="answer">No. The phone and the Mac talk directly over your local network. Tonttu itself only goes online to look for updates and to send feedback you write.</p></details>
+      <details><summary><h3>Can I control my Mac when I’m away from home?</h3></summary><p class="answer">No. The phone and the Mac need to be on the same network. Nothing can reach your Mac over the internet through Tonttu.</p></details>
+      <details><summary><h3>Does it use Bluetooth?</h3></summary><p class="answer">No, only Wi-Fi. There is nothing to pair in Bluetooth settings, and it works alongside your other keyboard and mouse.</p></details>
+      <details><summary><h3>Is the connection encrypted?</h3></summary><p class="answer">Yes. It uses HTTPS with a certificate your Mac creates itself. That’s why the phone’s browser shows a warning the first time.</p></details>
+      <details><summary><h3>Does Tonttu work with a Windows PC?</h3></summary><p class="answer">Yes. Tonttu is also for Windows 10 and 11. See <a href="/#top">Tonttu for Windows</a>. One phone can control both: install Tonttu on each computer and scan each one’s code.</p></details>
+      <details><summary><h3>Is Tonttu for Mac free?</h3></summary><p class="answer">Yes. It’s free, with no ads and no account.</p></details>
       <details><summary><h3>How do I remove Tonttu from my Mac?</h3></summary><p class="answer">If you installed Tonttu Microphone, remove it first in Tonttu’s Settings › Microphone. Then quit Tonttu from the menu bar and move it from Applications to the Trash. Tonttu’s Help says what else it leaves behind and how to remove it.</p></details>
     </div>
 
     <div class="cta">
       <div>
         <h2>Ready to try it?</h2>
-        <p>Install Tonttu on your Mac and control it from your phone. It’s free, no ads, no user account.</p>
+        <p>Put Tonttu on your Mac, scan the code and pick up the remote you already carry. Free, no ads, no account.</p>
       </div>
       <div class="side">
         <a class="btn primary" href="https://github.com/vlinkevych/TonttuRemote/releases" data-dl-link data-dl="mac" data-dl-main data-umami-event="download" data-umami-event-place="mac-bottom">Download for Mac <span class="arrow">↓</span></a>
@@ -150,7 +352,7 @@ if (location.pathname === '/' && !location.hash && /Macintosh/.test(navigator.us
     <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/privacy/website">Website privacy</a></li><li><a href="/licence">Licence agreement</a></li></ul></div>
   </div>
 </footer>
-<script src="/assets/site.js?v=8b2c89a245" defer></script>
+<script src="/assets/site.js?v=d47cb86b18" defer></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="32d2120d-4cc9-4973-89ec-30688e7f0bb3" data-domains="tontturemote.app"></script>
 
 </body>
