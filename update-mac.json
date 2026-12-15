@@ -1,18 +1,18 @@
 {
   "v": 1,
-  "issued": "2026-12-15T20:26:24Z",
+  "issued": "2026-12-15T20:52:24Z",
   "movedTo": null,
   "channels": {
     "beta": {
-      "version": "1.0.0-beta.4",
+      "version": "1.0.0-beta.5",
       "published": "2026-12-15",
-      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.4/Tonttu-1.0.0-beta.4.dmg",
-      "size": 10454716,
-      "sha256": "b0af05bcff50a354c2fe960c58faf7f9566a40df6c5491575d494f3e8b87df08",
+      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.5/Tonttu-1.0.0-beta.5.dmg",
+      "size": 10455291,
+      "sha256": "15e67157b9212545148c5d702d9b3c72d4938dd7a6ed185ff6152d305941c440",
       "critical": false,
       "rolloutPercent": 100,
-      "notes": "New\n- Typing on an unfolded phone held sideways: the field now runs across the whole width, with the touchpad above it and the keys below. Smaller phones keep the single row at the top.",
-      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.4"
+      "notes": "New\n- Typing on a phone held sideways with room to spare, such as a closed foldable phone: the field gets its own row across the whole width, with the keys under it and the touchpad below.",
+      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.5"
     }
   }
 }
