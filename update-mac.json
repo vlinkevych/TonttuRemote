@@ -1,18 +1,18 @@
 {
   "v": 1,
-  "issued": "2026-12-13T20:25:49Z",
+  "issued": "2026-12-15T20:09:49Z",
   "movedTo": null,
   "channels": {
     "beta": {
-      "version": "1.0.0-beta.2",
-      "published": "2026-12-13",
-      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.2/Tonttu-1.0.0-beta.2.dmg",
-      "size": 10453887,
-      "sha256": "4ff90b62932ddd208a963df6bb64a6b3a47807111ca9fae73ed876b27285ad32",
+      "version": "1.0.0-beta.3",
+      "published": "2026-12-15",
+      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.3/Tonttu-1.0.0-beta.3.dmg",
+      "size": 10454487,
+      "sha256": "a574621f71de056dc6d78a3f612039748c25d84b16d319bc222dd4a5c629e45a",
       "critical": false,
       "rolloutPercent": 100,
-      "notes": "- Only one Tonttu runs at a time. Opening it again shows the one that is already running.\n- If Tonttu was opened from the disk image, the copy in Applications takes over.\n- About shows the build number.",
-      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.2"
+      "notes": "New\n- Typing with the phone sideways: where the screen leaves room under the key row, a touchpad appears there, so you can move the pointer without closing the keyboard.\n\nFixed\n- When a new phone asked to connect while another app was in full screen, the question to allow it could stay hidden or open on an empty desktop. It now appears on top of the app you're using.",
+      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.3"
     }
   }
 }
