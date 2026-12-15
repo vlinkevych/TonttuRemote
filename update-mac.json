@@ -1,18 +1,18 @@
 {
   "v": 1,
-  "issued": "2026-12-15T20:09:49Z",
+  "issued": "2026-12-15T20:26:24Z",
   "movedTo": null,
   "channels": {
     "beta": {
-      "version": "1.0.0-beta.3",
+      "version": "1.0.0-beta.4",
       "published": "2026-12-15",
-      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.3/Tonttu-1.0.0-beta.3.dmg",
-      "size": 10454487,
-      "sha256": "a574621f71de056dc6d78a3f612039748c25d84b16d319bc222dd4a5c629e45a",
+      "url": "https://github.com/vlinkevych/TonttuRemote/releases/download/mac-v1.0.0-beta.4/Tonttu-1.0.0-beta.4.dmg",
+      "size": 10454716,
+      "sha256": "b0af05bcff50a354c2fe960c58faf7f9566a40df6c5491575d494f3e8b87df08",
       "critical": false,
       "rolloutPercent": 100,
-      "notes": "New\n- Typing with the phone sideways: where the screen leaves room under the key row, a touchpad appears there, so you can move the pointer without closing the keyboard.\n\nFixed\n- When a new phone asked to connect while another app was in full screen, the question to allow it could stay hidden or open on an empty desktop. It now appears on top of the app you're using.",
-      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.3"
+      "notes": "New\n- Typing on an unfolded phone held sideways: the field now runs across the whole width, with the touchpad above it and the keys below. Smaller phones keep the single row at the top.",
+      "notesUrl": "https://github.com/vlinkevych/TonttuRemote/releases/tag/mac-v1.0.0-beta.4"
     }
   }
 }
